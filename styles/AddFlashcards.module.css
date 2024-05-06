@@ -1,0 +1,13 @@
+.formContainer {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    width: 100%; /* Adjust width as necessary */
+    max-width: 400px; /* Keeps form from stretching too wide on larger screens */
+    padding: 20px;
+}
+
+.inputField {
+    margin-bottom: 20px; /* Adds space between each input field */
+    width: 100%; /* Ensures input takes full width of the form container */
+}

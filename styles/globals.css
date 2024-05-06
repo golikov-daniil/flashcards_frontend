@@ -1,0 +1,105 @@
+body {
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+.container {
+    max-width: 1200px;
+    margin: auto;
+    padding: 20px;
+    font-family: Arial, sans-serif;
+}
+
+.title {
+    text-align: center;
+    color: #333;
+    margin-bottom: 20px;
+}
+
+.inputField {
+    width: 100%;
+    max-width: 300px; /* Sets a maximum width for the input field */
+    padding: 10px; /* Adds more padding for better touch interaction and visibility */
+    margin: 10px 10px 10px 0; /* Provides space around the input field */
+    border: 1px solid #ccc; /* Default light border making it subtle */
+    border-radius: 5px; /* Adds rounded corners for a modern look */
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1); /* Subtle inner shadow to add depth */
+    transition: border-color 0.3s, box-shadow 0.3s; /* Smooth transition for interactive elements */
+    font-size: 16px; /* Larger font-size for better readability */
+}
+
+.inputField:focus {
+    border-color: #007bff; /* Changes border color to a blue when focused */
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1), 0 0 8px rgba(0, 123, 255, 0.5); /* Adds a glow effect when focused */
+    outline: none; /* Removes the default focus outline */
+}
+
+
+.button {
+    padding: 12px 24px;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 18px;
+    transition: background-color 0.3s, transform 0.2s;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    text-decoration: none; /* Remove default link underline */
+}
+
+.button:hover {
+    background-color: #0056b3;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 8px rgba(0, 0, 0, 0.2);
+}
+
+
+.table {
+    width: 100%;
+    margin-top: 20px;
+    border-collapse: collapse;
+}
+
+.th, .td {
+    padding: 8px;
+    text-align: left;
+    border-bottom: 1px solid #ddd;
+}
+
+.th {
+    background-color: #f2f2f2;
+}
+
+header {
+    background-color: #007bff;
+    color: white;
+    padding: 10px 20px;
+    text-align: center;
+}
+
+.navList {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    margin: 0;
+}
+
+.navList li {
+    margin: 0 10px;
+}
+
+.navList li a {
+    color: white;
+    text-decoration: none;
+    transition: color 0.3s;
+}
+
+.navList li a:hover,
+.navList li a:focus {
+    color: #a1d0ff;
+}
+
+
+
