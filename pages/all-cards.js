@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import axios from 'axios';
+import api from '../api/axios';
 
 export default function AllCards() {
     const [deckId, setDeckId] = useState('');
@@ -7,7 +7,7 @@ export default function AllCards() {
 
     const fetchAllCards = async () => {
         try {
-            const res = await axios.get(`http://localhost:3000/all-cards/${deckId}`);
+            const res = await api.get(`/all-cards/${deckId}`);
             setCards(res.data);
         } catch (error) {
             alert('Failed to fetch cards: ' + error.message);

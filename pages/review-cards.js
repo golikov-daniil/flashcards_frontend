@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import axios from 'axios';
+import api from '../api/axios';
 
 export default function ReviewCards() {
     const [deckId, setDeckId] = useState('');
@@ -10,7 +10,7 @@ export default function ReviewCards() {
     const fetchReviewableCards = async () => {
         setLoading(true);
         try {
-            const res = await axios.get(`http://localhost:3000/reviewable-cards/${deckId}`);
+            const res = await api.get(`reviewable-cards/${deckId}`);
             setCards(res.data);
             setCurrentIndex(0);
         } catch (error) {
@@ -22,7 +22,7 @@ export default function ReviewCards() {
 
     const handleReview = async (cardId, remembered) => {
         try {
-            await axios.post(`http://localhost:3000/update-card`, {
+            await api.post(`/update-card`, {
                 CardID: cardId,
                 Remembered: remembered
             });

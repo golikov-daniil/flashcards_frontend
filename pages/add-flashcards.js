@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import axios from 'axios';
+import api from '../api/axios'; // Adjust the path according to your project structure
 import styles from '../styles/AddFlashcards.module.css'; // Import local styles
 
 export default function AddFlashcards() {
@@ -11,7 +11,7 @@ export default function AddFlashcards() {
     const addFlashcard = async (event) => {
         event.preventDefault();
         try {
-            const res = await axios.post('http://localhost:3000/flashcards', {
+            const res = await api.post('/flashcards', {
                 DeckID: parseInt(deckId, 10),
                 Front: front,
                 Back: back,
