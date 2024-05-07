@@ -42,7 +42,7 @@ export default function Login() {
                     className="inputField"
                 />
             </div>
-            <button type="submit" className="button">Login</button>
+            <button type="submit" className="button view-button">Login</button>
         </form>
     </div>);
 }

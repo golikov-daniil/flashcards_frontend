@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
-import api from '../api/axios'; // Adjust the path according to your project structure
-import styles from '../styles/AddFlashcards.module.css'; // Import local styles
+import React, {useState} from 'react';
+import api from '@/api/axios'; // Adjust the path according to your project structure
+import styles from '@/styles/AddFlashcards.module.css';
+import {router} from "next/client"; // Import local styles
 
 export default function AddFlashcards() {
-    const [deckId, setDeckId] = useState('');
+    const { deckId } = router.query;
     const [front, setFront] = useState('');
     const [back, setBack] = useState('');
     const [example, setExample] = useState('');
@@ -19,7 +20,6 @@ export default function AddFlashcards() {
             });
             alert('Flashcard added successfully');
             // Clear form after successful submission
-            setDeckId('');
             setFront('');
             setBack('');
             setExample('');
@@ -32,14 +32,6 @@ export default function AddFlashcards() {
         <div className={styles.formContainer}> {/* Use local styles for the form layout */}
             <h1 className="title">Add New Flashcard</h1>
             <form onSubmit={addFlashcard}>
-                <input
-                    type="number"
-                    value={deckId}
-                    onChange={e => setDeckId(e.target.value)}
-                    placeholder="Deck ID"
-                    className={`${styles.inputField} inputField`} // Combine global and local styles
-                    required
-                />
                 <input
                     type="text"
                     value={front}
@@ -63,7 +55,7 @@ export default function AddFlashcards() {
                     placeholder="Example usage"
                     className={`${styles.inputField} inputField`} // Combine global and local styles
                 />
-                <button type="submit" className="button">Add Flashcard</button>
+                <button type="submit" className="button view-button">Add Flashcard</button>
             </form>
         </div>
     );

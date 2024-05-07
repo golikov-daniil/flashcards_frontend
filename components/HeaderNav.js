@@ -27,9 +27,9 @@ function HeaderNav() {
 
     const fetchUserId = async () => {
         try {
-            const response = await api.get('/security');
+            const response = await api.get('/get-username');
             console.log(response)
-            setUserId(response.data);  // Assuming the user ID is returned as 'userId' in the response
+            setUserId(response.data.username);  // Assuming the user ID is returned as 'userId' in the response
         } catch (error) {
             console.error('Failed to fetch user ID:', error);
         }
@@ -43,11 +43,13 @@ function HeaderNav() {
                     <li><Link href="/"> Home </Link></li>
                     {isAuthenticated ? (
                         <>
-                            <li><Link href="/add-flashcards"> Add Flashcards </Link></li>
-                            <li><Link href="/review-cards"> Review Cards Individually </Link></li>
-                            <li><Link href="/all-cards"> View All Cards </Link></li>
+                            {/*<li><Link href="/add-flashcards"> Add Flashcards </Link></li>*/}
+                            {/*<li><Link href="/review-cards"> Review Cards Individually </Link></li>*/}
+                            {/*<li><Link href="/all-cards"> View All Cards </Link></li>*/}
+                            <li><Link href="/decks-list"> View My Decks </Link></li>
+                            <li><Link href="/settings"> Settings </Link></li>
                             <li><a href="/logout" onClick={handleLogout} className={styles.linkStyle}>Logout</a></li>
-                            <p className={styles.userIdDisplay}>Your User ID: {userId}</p>
+                            <p className={styles.userIdDisplay}>Hello, {userId}</p>
                         </>
                     ) : (
                         <li><Link href="/login">Login</Link></li>

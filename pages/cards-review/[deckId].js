@@ -1,12 +1,21 @@
-import React, { useState } from 'react';
-import api from '../api/axios';
+import React, {useEffect, useState} from 'react';
+import api from '@/api/axios';
+import {useRouter} from "next/router";
+import NoCardsMessage from "@/components/NoCardsMessage";
 
 export default function ReviewCards() {
-    const [deckId, setDeckId] = useState('');
+    const router = useRouter();
+    const {deckId} = router.query;
+
     const [cards, setCards] = useState([]);
     const [currentIndex, setCurrentIndex] = useState(0);
     const [loading, setLoading] = useState(false);
 
+    useEffect(() => {
+        if (deckId) {
+            fetchReviewableCards();
+        }
+    }, [deckId]);
     const fetchReviewableCards = async () => {
         setLoading(true);
         try {
@@ -40,32 +49,25 @@ export default function ReviewCards() {
     return (
         <div className="container">
             <h1 className="title">Review Flashcards Individually</h1>
-            {!cards.length && (
-                <div>
-                    <input
-                        type="number"
-                        value={deckId}
-                        onChange={e => setDeckId(e.target.value)}
-                        placeholder="Deck ID"
-                        className="inputField"
-                    />
-                    <button onClick={fetchReviewableCards} className="button" disabled={loading}>
-                        Fetch Cards
-                    </button>
-                </div>
-            )}
-            {cards.length > 0 && (
+            {cards.length > 0 ? (
                 <div>
                     <div>
                         <p>Card {currentIndex + 1} of {cards.length}</p>
                         <p><strong>Front:</strong> {cards[currentIndex].Front}</p>
                         <p><strong>Back:</strong> {cards[currentIndex].Back}</p>
-                        <p><strong>Example:</strong> {cards[currentIndex].Example || "No example provided"}</p>
+                        {cards[currentIndex].Example && (
+                            <p><strong>Example:</strong> {cards[currentIndex].Example}</p>
+                        )}
                     </div>
-                    <button onClick={() => handleReview(cards[currentIndex].CardID, true)} className="button">Remembered</button>
-                    <button onClick={() => handleReview(cards[currentIndex].CardID, false)} className="button">Forgot</button>
+                    <button onClick={() => handleReview(cards[currentIndex].CardID, true)}
+                            className="button action-button">Remembered
+                    </button>
+                    <button onClick={() => handleReview(cards[currentIndex].CardID, false)}
+                            className="button utility-button">Forgot
+                    </button>
                 </div>
-            )}
+            ) : (<NoCardsMessage />)}
+            {loading && <p>Loading...</p>}
         </div>
     );
 }

@@ -1,59 +1,147 @@
+:root {
+    --background-body: #EABFCB;
+    --text-title: #333;
+    --border-input: #ccc;
+    --shadow-input: rgba(0, 0, 0, 0.1);
+    --focus-border-input: #A4508B;
+    --focus-shadow-inner: rgba(0, 0, 0, 0.1);
+    --focus-shadow-outer: #A4508B;
+
+    --button-shadow: rgba(0, 0, 0, 0.1);
+    --button-hover-shadow: rgba(0, 0, 0, 0.2);
+
+    --button-view: #A4508B;
+    --button-view-hover: #964A7F;
+
+    --button-action: #5F0A87;
+    --button-action-hover: #500972;
+
+    --button-utility: #2F004F;
+    --button-utility-hover: #25003D;
+
+    --header-background: #25003D;
+    --link-hover-focus: #a1d0ff;
+    --link-text: white;
+
+    --background-settings: #fff;
+    --select-color: #f2f2f2;
+}
+
+[data-theme="light"] {
+    --background-body: #EABFCB;
+    --text-title: #333;
+    --border-input: #ccc;
+    --shadow-input: rgba(0, 0, 0, 0.1);
+    --focus-border-input: #A4508B;
+    --focus-shadow-inner: rgba(0, 0, 0, 0.1);
+    --focus-shadow-outer: #A4508B;
+
+    --button-shadow: rgba(0, 0, 0, 0.1);
+    --button-hover-shadow: rgba(0, 0, 0, 0.2);
+
+    --button-view: #A4508B;
+    --button-view-hover: #964A7F;
+
+    --button-action: #5F0A87;
+    --button-action-hover: #500972;
+
+    --button-utility: #2F004F;
+    --button-utility-hover: #25003D;
+
+    --header-background: #25003D;
+    --link-hover-focus: #a1d0ff;
+    --link-text: white;
+
+    --background-settings: #fff;
+    --select-color: #f2f2f2;
+}
 body {
     margin: 0;
     padding: 0;
-    font-family: Arial, sans-serif;
+    font-family: Roboto, serif;
+    background-color: var(--background-body);
 }
+
 .container {
     max-width: 1200px;
     margin: auto;
     padding: 20px;
-    font-family: Arial, sans-serif;
 }
 
 .title {
     text-align: center;
-    color: #333;
+    color: var(--text-title);
     margin-bottom: 20px;
 }
 
 .inputField {
     width: 100%;
-    max-width: 300px; /* Sets a maximum width for the input field */
-    padding: 10px; /* Adds more padding for better touch interaction and visibility */
-    margin: 10px 10px 10px 0; /* Provides space around the input field */
-    border: 1px solid #ccc; /* Default light border making it subtle */
-    border-radius: 5px; /* Adds rounded corners for a modern look */
-    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1); /* Subtle inner shadow to add depth */
-    transition: border-color 0.3s, box-shadow 0.3s; /* Smooth transition for interactive elements */
-    font-size: 16px; /* Larger font-size for better readability */
+    max-width: 300px;
+    padding: 10px;
+    margin: 10px 10px 10px 0;
+    border: 1px solid var(--border-input);
+    border-radius: 5px;
+    box-shadow: inset 0 1px 3px var(--shadow-input);
+    transition: border-color 0.3s, box-shadow 0.3s;
+    font-size: 16px;
 }
 
 .inputField:focus {
-    border-color: #007bff; /* Changes border color to a blue when focused */
-    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1), 0 0 8px rgba(0, 123, 255, 0.5); /* Adds a glow effect when focused */
-    outline: none; /* Removes the default focus outline */
+    border-color: var(--focus-border-input);
+    box-shadow: inset 0 1px 1px var(--focus-shadow-inner), 0 0 4px var(--focus-shadow-outer);
+    outline: none;
 }
-
 
 .button {
     padding: 12px 24px;
-    background-color: #007bff;
-    color: white;
+    color: var(--link-text);
     border: none;
     border-radius: 8px;
     cursor: pointer;
     font-size: 18px;
     transition: background-color 0.3s, transform 0.2s;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-    text-decoration: none; /* Remove default link underline */
+    box-shadow: 0 4px 6px var(--button-shadow);
+    text-decoration: none;
+    margin-right: 20px;
 }
 
 .button:hover {
-    background-color: #0056b3;
     transform: translateY(-2px);
-    box-shadow: 0 6px 8px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 6px 8px var(--button-hover-shadow);
 }
 
+.view-button {
+    background-color: var(--button-view);
+}
+
+.view-button:hover {
+    background-color: var(--button-view-hover);
+}
+
+.action-button {
+    background-color: var(--button-action);
+}
+
+.action-button:hover {
+    background-color: var(--button-action-hover);
+}
+
+.utility-button {
+    background-color: var(--button-utility);
+}
+
+.utility-button:hover {
+    background-color: var(--button-utility-hover);
+}
+
+.group-container {
+    margin: 50px 0;
+}
+
+.group-container .button {
+    margin-top: 10px;
+    margin-right: 10px;
+}
 
 .table {
     width: 100%;
@@ -64,16 +152,17 @@ body {
 .th, .td {
     padding: 8px;
     text-align: left;
-    border-bottom: 1px solid #ddd;
+    border-bottom: 1px solid var(--header-background);
 }
 
-.th {
-    background-color: #f2f2f2;
+.tr {
+    background-color: var(--header-background);
+    color: var(--link-text);
 }
 
 header {
-    background-color: #007bff;
-    color: white;
+    background-color: var(--header-background);
+    color: var(--link-text);
     padding: 10px 20px;
     text-align: center;
 }
@@ -91,15 +180,29 @@ header {
 }
 
 .navList li a {
-    color: white;
+    color: var(--link-text);
     text-decoration: none;
     transition: color 0.3s;
 }
 
 .navList li a:hover,
 .navList li a:focus {
-    color: #a1d0ff;
+    color: var(--link-hover-focus);
 }
-
-
-
+.settingsForm {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    padding: 20px;
+    background-color: var(--background-settings);
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+.select {
+    font-size: 1rem;
+    padding: 8px;
+    border-radius: 4px;
+    border: 1px solid var(--border-input);
+    background-color: var(--select-color);
+    cursor: pointer;
+}

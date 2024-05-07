@@ -10,9 +10,9 @@ export default function Home() {
             <h1>Welcome to the Flashcard Manager</h1>
             {isAuthenticated ? (
                 <ul>
-                    <li><Link href="/add-flashcards">Add Flashcards</Link></li>
-                    <li><Link href="/all-cards">All Flashcards</Link></li>
-                    <li><Link href="/review-cards">Review Cards Individually</Link></li>
+                    <li><Link href="/legacy/add-flashcards">Add Flashcards</Link></li>
+                    <li><Link href="/legacy/all-cards">All Flashcards</Link></li>
+                    <li><Link href="/legacy/review-cards">Review Cards Individually</Link></li>
                 </ul>
             ) : (
                 <li><Link href="/login">Login</Link></li>

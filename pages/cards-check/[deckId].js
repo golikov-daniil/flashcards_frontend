@@ -1,0 +1,170 @@
+import React, { useEffect, useState } from 'react';
+import api from '@/api/axios';
+import { useRouter } from 'next/router';
+import NoCardsMessage from "@/components/NoCardsMessage";
+
+// Custom Hook for card review logic
+function useCardReview(deckId) {
+    const [state, setState] = useState({
+        cards: [],
+        incorrectCards: [],
+        currentIndex: 0,
+        loading: false,
+        userInput: '',
+        showCorrectAnswer: false,
+        correctAnswer: '',
+        reviewMode: false
+    });
+    const [audio, setAudio] = useState({ success: null, failure: null });
+
+    useEffect(() => {
+        if (deckId) {
+            fetchReviewableCards();
+        }
+        // Initialize audio objects on the client side
+        const sound = localStorage.getItem('sound');
+        setAudio({
+            success: new Audio('/sounds/success.mp3'),
+            failure: new Audio(`/sounds/${sound}.mp3`)
+        });
+    }, [deckId]);
+
+    const fetchReviewableCards = async () => {
+        setState(prev => ({ ...prev, loading: true }));
+        try {
+            const res = await api.get(`reviewable-cards/${deckId}`);
+            setState({
+                ...state,
+                cards: res.data,
+                incorrectCards: [],
+                currentIndex: 0,
+                reviewMode: false,
+                loading: false
+            });
+        } catch (error) {
+            alert('Failed to fetch cards: ' + error.message);
+            setState(prev => ({ ...prev, loading: false }));
+        }
+    };
+
+    const handleCheckAnswer = async () => {
+        const { cards, currentIndex, userInput, reviewMode } = state;
+        const card = cards[currentIndex];
+        const isCorrect = userInput.trim().toLowerCase() === card.Back.trim().toLowerCase();
+        setState(prev => ({ ...prev, correctAnswer: card.Back }));
+
+        if (isCorrect) {
+            audio.success?.play();  // Play success sound if loaded
+            moveToNextCard();
+        } else {
+            audio.failure?.play();  // Play failure sound if loaded
+            setState(prev => ({
+                ...prev,
+                showCorrectAnswer: true,
+                incorrectCards: reviewMode ? [...prev.incorrectCards, card] : [...prev.incorrectCards, card]
+            }));
+        }
+
+        if (!reviewMode) {
+            await api.post(`/update-card`, { CardID: card.CardID, Remembered: isCorrect });
+        }
+    };
+
+    const moveToNextCard = () => {
+        const { cards, currentIndex, incorrectCards } = state;
+        if (currentIndex < cards.length - 1) {
+            setState(prev => ({
+                ...prev,
+                currentIndex: prev.currentIndex + 1,
+                showCorrectAnswer: false,
+                userInput: ''
+            }));
+        } else if (incorrectCards.length > 0) {
+            setState({
+                ...state,
+                cards: incorrectCards,
+                incorrectCards: [],
+                currentIndex: 0,
+                reviewMode: true,
+                showCorrectAnswer: false,
+                userInput: ''
+            });
+        } else {
+            alert('You have completed the review session.');
+            setState({ ...state, cards: [], incorrectCards: [] });
+        }
+    };
+
+    return {
+        state,
+        setState,
+        handleCheckAnswer,
+        moveToNextCard
+    };
+}
+
+// Main Component
+export default function TestKnowledgeCards() {
+    const router = useRouter();
+    const { deckId } = router.query;
+    const { state, setState, handleCheckAnswer, moveToNextCard } = useCardReview(deckId);
+    const { cards, currentIndex, userInput, showCorrectAnswer, correctAnswer, loading } = state;
+
+    return (
+        <div className="container">
+            <h1 className="title">Test Your Knowledge</h1>
+            {cards.length > 0 ? (
+                <CardInteraction
+                    currentIndex={currentIndex}
+                    totalCards={cards.length}
+                    card={cards[currentIndex]}
+                    userInput={userInput}
+                    showCorrectAnswer={showCorrectAnswer}
+                    correctAnswer={correctAnswer}
+                    onChangeInput={(e) => setState(prev => ({ ...prev, userInput: e.target.value }))}
+                    onCheckAnswer={handleCheckAnswer}
+                    onNextCard={moveToNextCard}
+                />
+            ) : (
+                <NoCardsMessage />
+            )}
+            {loading && <p>Loading...</p>}
+        </div>
+    );
+}
+
+// Component for card interaction
+function CardInteraction({
+                             currentIndex,
+                             totalCards,
+                             card,
+                             userInput,
+                             showCorrectAnswer,
+                             correctAnswer,
+                             onChangeInput,
+                             onCheckAnswer,
+                             onNextCard
+                         }) {
+    return (
+        <div>
+            <p>Card {currentIndex + 1} of {totalCards}</p>
+            <p><strong>Question:</strong> {card.Front}</p>
+            <input
+                type="text"
+                value={userInput}
+                onChange={onChangeInput}
+                placeholder="Type your answer here"
+                className="inputField"
+                disabled={showCorrectAnswer}
+            />
+            {showCorrectAnswer ? (
+                <>
+                    <p><strong>Correct Answer:</strong> {correctAnswer}</p>
+                    <button onClick={onNextCard} className="button view-button">Next Card</button>
+                </>
+            ) : (
+                <button onClick={onCheckAnswer} className="button view-button">Submit Answer</button>
+            )}
+        </div>
+    );
+}
