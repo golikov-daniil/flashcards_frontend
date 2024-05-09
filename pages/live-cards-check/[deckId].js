@@ -1,8 +1,8 @@
 import React, {useEffect, useState} from 'react';
 import api from '@/api/axios';
 import {useRouter} from 'next/router';
-import Link from "next/link";
 import NoCardsMessage from "@/components/NoCardsMessage";
+import useAudioManager from "@/components/AudioManager";
 
 export default function LiveTestKnowledgeCards() {
     const router = useRouter();
@@ -14,6 +14,8 @@ export default function LiveTestKnowledgeCards() {
     const [loading, setLoading] = useState(false);
     const [showCorrectAnswer, setShowCorrectAnswer] = useState(false);
     const [correctAnswer, setCorrectAnswer] = useState('');
+
+    const { playSuccessSound, playFailureSound } = useAudioManager();
 
     useEffect(() => {
         if (deckId) {
@@ -41,6 +43,7 @@ export default function LiveTestKnowledgeCards() {
     }, [userInput]);
 
     const handleCorrectAnswer = async () => {
+        playSuccessSound();
         setCorrectAnswer(cards[currentIndex].Back); // Save the correct answer to state
         setShowCorrectAnswer(true);                // Show the correct answer
         await updateCardStatus(true);

@@ -20,6 +20,25 @@ function useCardReview(deckId) {
     const { playSuccessSound, playFailureSound } = useAudioManager();
 
     useEffect(() => {
+
+        const fetchReviewableCards = async () => {
+            setState(prev => ({...prev, loading: true}));
+            try {
+                const res = await api.get(`reviewable-cards/${deckId}`);
+                setState(prev => ({
+                    ...prev,
+                    cards: res.data,
+                    incorrectCards: [],
+                    currentIndex: 0,
+                    reviewMode: false,
+                    loading: false
+                }));
+            } catch (error) {
+                alert('Failed to fetch cards: ' + error.message);
+                setState(prev => ({...prev, loading: false}));
+            }
+        };
+
         if (deckId) {
             fetchReviewableCards();
         }
@@ -27,24 +46,6 @@ function useCardReview(deckId) {
         const includeExamples = localStorage.getItem('includeExamples') === 'Yes';
         setState(prev => ({...prev, includeExamples}));
     }, [deckId]);
-
-    const fetchReviewableCards = async () => {
-        setState(prev => ({...prev, loading: true}));
-        try {
-            const res = await api.get(`reviewable-cards/${deckId}`);
-            setState(prev => ({
-                ...prev,
-                cards: res.data,
-                incorrectCards: [],
-                currentIndex: 0,
-                reviewMode: false,
-                loading: false
-            }));
-        } catch (error) {
-            alert('Failed to fetch cards: ' + error.message);
-            setState(prev => ({...prev, loading: false}));
-        }
-    };
 
     const handleCheckAnswer = async () => {
         const {cards, currentIndex, userInput, reviewMode} = state;

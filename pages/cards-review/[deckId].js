@@ -13,24 +13,25 @@ export default function ReviewCards() {
     const [loading, setLoading] = useState(false);
 
     useEffect(() => {
+        const fetchReviewableCards = async () => {
+            setLoading(true);
+            try {
+                const res = await api.get(`reviewable-cards/${deckId}`);
+                setCards(res.data);
+                setCurrentIndex(0);
+            } catch (error) {
+                alert('Failed to fetch cards: ' + error.message);
+            } finally {
+                setLoading(false);
+            }
+        };
+
         if (deckId) {
             fetchReviewableCards();
         }
     }, [deckId]);
-    const {playSuccessSound, playFailureSound} = useAudioManager();
 
-    const fetchReviewableCards = async () => {
-        setLoading(true);
-        try {
-            const res = await api.get(`reviewable-cards/${deckId}`);
-            setCards(res.data);
-            setCurrentIndex(0);
-        } catch (error) {
-            alert('Failed to fetch cards: ' + error.message);
-        } finally {
-            setLoading(false);
-        }
-    };
+    const {playSuccessSound, playFailureSound} = useAudioManager();
 
     const handleReview = async (cardId, remembered) => {
         try {
