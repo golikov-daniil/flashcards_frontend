@@ -70,7 +70,8 @@ export default function LiveTestKnowledgeCards() {
             setCards([]);
         }
     };
-
+    // If the deck ID is not available yet or loading state is true, return null to avoid rendering anything
+    if (!deckId || loading) return null;
     return (<div className="container">
         <h1 className="title">Live Test Your Knowledge</h1>
         {cards.length > 0 ? (<div>
@@ -93,6 +94,5 @@ export default function LiveTestKnowledgeCards() {
                 </div>
             </div>) :
             (<NoCardsMessage/>)}
-        {loading && <p>Loading...</p>}
     </div>);
 }

@@ -5,6 +5,7 @@ import styles from '@/styles/DecksList.module.css';
 
 export default function DecksList() {
     const [decks, setDecks] = useState([]);
+    const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         const fetchDecks = async () => {
@@ -13,11 +14,16 @@ export default function DecksList() {
                 setDecks(response.data);
             } catch (error) {
                 alert('Failed to fetch decks: ' + error.message);
+            } finally {
+                setLoading(false);
             }
         };
 
         fetchDecks();
     }, []);
+
+    // If the deck ID is not available yet or loading state is true, return null to avoid rendering anything
+    if (loading) return null;
 
     return (
         <div className="container">

@@ -10,7 +10,7 @@ function useCardReview(deckId) {
         cards: [],
         incorrectCards: [],
         currentIndex: 0,
-        loading: false,
+        loading: true,
         userInput: '',
         showCorrectAnswer: false,
         correctAnswer: '',
@@ -22,7 +22,6 @@ function useCardReview(deckId) {
     useEffect(() => {
 
         const fetchReviewableCards = async () => {
-            setState(prev => ({...prev, loading: true}));
             try {
                 const res = await api.get(`reviewable-cards/${deckId}`);
                 setState(prev => ({
@@ -110,6 +109,9 @@ export default function TestKnowledgeCards() {
     const {state, setState, handleCheckAnswer, moveToNextCard} = useCardReview(deckId);
     const {cards, currentIndex, userInput, showCorrectAnswer, correctAnswer, loading, includeExamples} = state;
 
+    // If the deck ID is not available yet or loading state is true, return null to avoid rendering anything
+    if (!deckId || loading) return null;
+
     return (
         <div className="container">
             <h1 className="title">Test Your Knowledge</h1>
@@ -129,7 +131,6 @@ export default function TestKnowledgeCards() {
             ) : (
                 <NoCardsMessage/>
             )}
-            {loading && <p>Loading...</p>}
         </div>
     );
 }

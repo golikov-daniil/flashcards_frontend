@@ -1,20 +1,19 @@
-import React, {useEffect, useState} from 'react';
+import React, { useEffect, useState } from 'react';
 import api from '@/api/axios';
-import {useRouter} from "next/router";
+import { useRouter } from "next/router";
 import NoCardsMessage from "@/components/NoCardsMessage";
 import useAudioManager from "@/components/AudioManager";
 
 export default function ReviewCards() {
     const router = useRouter();
-    const {deckId} = router.query;
+    const { deckId } = router.query;
 
     const [cards, setCards] = useState([]);
     const [currentIndex, setCurrentIndex] = useState(0);
-    const [loading, setLoading] = useState(false);
+    const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         const fetchReviewableCards = async () => {
-            setLoading(true);
             try {
                 const res = await api.get(`reviewable-cards/${deckId}`);
                 setCards(res.data);
@@ -31,7 +30,7 @@ export default function ReviewCards() {
         }
     }, [deckId]);
 
-    const {playSuccessSound, playFailureSound} = useAudioManager();
+    const { playSuccessSound, playFailureSound } = useAudioManager();
 
     const handleReview = async (cardId, remembered) => {
         try {
@@ -55,6 +54,9 @@ export default function ReviewCards() {
         }
     };
 
+    // If the deck ID is not available yet or loading state is true, return null to avoid rendering anything
+    if (!deckId || loading) return null;
+
     return (
         <div className="container">
             <h1 className="title">Review Flashcards Individually</h1>
@@ -75,8 +77,7 @@ export default function ReviewCards() {
                             className="button utility-button">Forgot
                     </button>
                 </div>
-            ) : (<NoCardsMessage/>)}
-            {loading && <p>Loading...</p>}
+            ) : (<NoCardsMessage />)}
         </div>
     );
 }
