@@ -14,9 +14,9 @@ export default function AddFlashcards() {
         try {
             const res = await api.post('/flashcards', {
                 DeckID: parseInt(deckId, 10),
-                Front: front,
-                Back: back,
-                Example: example
+                Front: front.trim(),
+                Back: back.trim(),
+                Example: example.trim()
             });
             alert('Flashcard added successfully');
             // Clear form after successful submission

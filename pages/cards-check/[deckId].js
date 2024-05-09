@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, {useEffect, useState} from 'react';
 import api from '@/api/axios';
-import { useRouter } from 'next/router';
+import {useRouter} from 'next/router';
 import NoCardsMessage from "@/components/NoCardsMessage";
 
 // Custom Hook for card review logic
@@ -16,7 +16,7 @@ function useCardReview(deckId) {
         reviewMode: false,
         includeExamples: true // Default to true initially
     });
-    const [audio, setAudio] = useState({ success: null, failure: null });
+    const [audio, setAudio] = useState({success: null, failure: null});
 
     useEffect(() => {
         if (deckId) {
@@ -31,11 +31,11 @@ function useCardReview(deckId) {
 
         // Retrieve the "Include Examples" setting from localStorage
         const includeExamples = localStorage.getItem('includeExamples') === 'Yes';
-        setState(prev => ({ ...prev, includeExamples }));
+        setState(prev => ({...prev, includeExamples}));
     }, [deckId]);
 
     const fetchReviewableCards = async () => {
-        setState(prev => ({ ...prev, loading: true }));
+        setState(prev => ({...prev, loading: true}));
         try {
             const res = await api.get(`reviewable-cards/${deckId}`);
             setState(prev => ({
@@ -48,15 +48,15 @@ function useCardReview(deckId) {
             }));
         } catch (error) {
             alert('Failed to fetch cards: ' + error.message);
-            setState(prev => ({ ...prev, loading: false }));
+            setState(prev => ({...prev, loading: false}));
         }
     };
 
     const handleCheckAnswer = async () => {
-        const { cards, currentIndex, userInput, reviewMode } = state;
+        const {cards, currentIndex, userInput, reviewMode} = state;
         const card = cards[currentIndex];
         const isCorrect = userInput.trim().toLowerCase() === card.Back.trim().toLowerCase();
-        setState(prev => ({ ...prev, correctAnswer: card.Back }));
+        setState(prev => ({...prev, correctAnswer: card.Back}));
 
         if (isCorrect) {
             audio.success?.play(); // Play success sound if loaded
@@ -71,12 +71,12 @@ function useCardReview(deckId) {
         }
 
         if (!reviewMode) {
-            await api.post(`/update-card`, { CardID: card.CardID, Remembered: isCorrect });
+            await api.post(`/update-card`, {CardID: card.CardID, Remembered: isCorrect});
         }
     };
 
     const moveToNextCard = () => {
-        const { cards, currentIndex, incorrectCards } = state;
+        const {cards, currentIndex, incorrectCards} = state;
         if (currentIndex < cards.length - 1) {
             setState(prev => ({
                 ...prev,
@@ -96,7 +96,7 @@ function useCardReview(deckId) {
             });
         } else {
             alert('You have completed the review session.');
-            setState({ ...state, cards: [], incorrectCards: [] });
+            setState({...state, cards: [], incorrectCards: []});
         }
     };
 
@@ -111,9 +111,9 @@ function useCardReview(deckId) {
 // Main Component
 export default function TestKnowledgeCards() {
     const router = useRouter();
-    const { deckId } = router.query;
-    const { state, setState, handleCheckAnswer, moveToNextCard } = useCardReview(deckId);
-    const { cards, currentIndex, userInput, showCorrectAnswer, correctAnswer, loading, includeExamples } = state;
+    const {deckId} = router.query;
+    const {state, setState, handleCheckAnswer, moveToNextCard} = useCardReview(deckId);
+    const {cards, currentIndex, userInput, showCorrectAnswer, correctAnswer, loading, includeExamples} = state;
 
     return (
         <div className="container">
@@ -127,12 +127,12 @@ export default function TestKnowledgeCards() {
                     showCorrectAnswer={showCorrectAnswer}
                     correctAnswer={correctAnswer}
                     includeExamples={includeExamples}
-                    onChangeInput={(e) => setState(prev => ({ ...prev, userInput: e.target.value }))}
+                    onChangeInput={(e) => setState(prev => ({...prev, userInput: e.target.value}))}
                     onCheckAnswer={handleCheckAnswer}
                     onNextCard={moveToNextCard}
                 />
             ) : (
-                <NoCardsMessage />
+                <NoCardsMessage/>
             )}
             {loading && <p>Loading...</p>}
         </div>
