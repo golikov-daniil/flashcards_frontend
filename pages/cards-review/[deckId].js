@@ -2,6 +2,7 @@ import React, {useEffect, useState} from 'react';
 import api from '@/api/axios';
 import {useRouter} from "next/router";
 import NoCardsMessage from "@/components/NoCardsMessage";
+import useAudioManager from "@/components/AudioManager";
 
 export default function ReviewCards() {
     const router = useRouter();
@@ -16,6 +17,8 @@ export default function ReviewCards() {
             fetchReviewableCards();
         }
     }, [deckId]);
+    const {playSuccessSound, playFailureSound} = useAudioManager();
+
     const fetchReviewableCards = async () => {
         setLoading(true);
         try {
@@ -31,6 +34,11 @@ export default function ReviewCards() {
 
     const handleReview = async (cardId, remembered) => {
         try {
+            if (remembered) {
+                playSuccessSound();
+            } else {
+                // playFailureSound();
+            }
             await api.post(`/update-card`, {
                 CardID: cardId,
                 Remembered: remembered
@@ -66,7 +74,7 @@ export default function ReviewCards() {
                             className="button utility-button">Forgot
                     </button>
                 </div>
-            ) : (<NoCardsMessage />)}
+            ) : (<NoCardsMessage/>)}
             {loading && <p>Loading...</p>}
         </div>
     );

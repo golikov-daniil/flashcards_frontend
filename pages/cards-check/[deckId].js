@@ -2,6 +2,7 @@ import React, {useEffect, useState} from 'react';
 import api from '@/api/axios';
 import {useRouter} from 'next/router';
 import NoCardsMessage from "@/components/NoCardsMessage";
+import useAudioManager from "@/components/AudioManager";
 
 // Custom Hook for card review logic
 function useCardReview(deckId) {
@@ -16,19 +17,12 @@ function useCardReview(deckId) {
         reviewMode: false,
         includeExamples: true // Default to true initially
     });
-    const [audio, setAudio] = useState({success: null, failure: null});
+    const { playSuccessSound, playFailureSound } = useAudioManager();
 
     useEffect(() => {
         if (deckId) {
             fetchReviewableCards();
         }
-        // Initialize audio objects on the client side
-        const sound = localStorage.getItem('sound');
-        setAudio({
-            success: new Audio('/sounds/success.mp3'),
-            failure: new Audio(`/sounds/${sound}.mp3`)
-        });
-
         // Retrieve the "Include Examples" setting from localStorage
         const includeExamples = localStorage.getItem('includeExamples') === 'Yes';
         setState(prev => ({...prev, includeExamples}));
@@ -59,10 +53,10 @@ function useCardReview(deckId) {
         setState(prev => ({...prev, correctAnswer: card.Back}));
 
         if (isCorrect) {
-            audio.success?.play(); // Play success sound if loaded
+            playSuccessSound()
             moveToNextCard();
         } else {
-            audio.failure?.play(); // Play failure sound if loaded
+            playFailureSound()
             setState(prev => ({
                 ...prev,
                 showCorrectAnswer: true,
