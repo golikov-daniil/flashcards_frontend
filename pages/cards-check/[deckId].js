@@ -13,7 +13,8 @@ function useCardReview(deckId) {
         userInput: '',
         showCorrectAnswer: false,
         correctAnswer: '',
-        reviewMode: false
+        reviewMode: false,
+        includeExamples: true // Default to true initially
     });
     const [audio, setAudio] = useState({ success: null, failure: null });
 
@@ -27,20 +28,24 @@ function useCardReview(deckId) {
             success: new Audio('/sounds/success.mp3'),
             failure: new Audio(`/sounds/${sound}.mp3`)
         });
+
+        // Retrieve the "Include Examples" setting from localStorage
+        const includeExamples = localStorage.getItem('includeExamples') === 'Yes';
+        setState(prev => ({ ...prev, includeExamples }));
     }, [deckId]);
 
     const fetchReviewableCards = async () => {
         setState(prev => ({ ...prev, loading: true }));
         try {
             const res = await api.get(`reviewable-cards/${deckId}`);
-            setState({
-                ...state,
+            setState(prev => ({
+                ...prev,
                 cards: res.data,
                 incorrectCards: [],
                 currentIndex: 0,
                 reviewMode: false,
                 loading: false
-            });
+            }));
         } catch (error) {
             alert('Failed to fetch cards: ' + error.message);
             setState(prev => ({ ...prev, loading: false }));
@@ -54,10 +59,10 @@ function useCardReview(deckId) {
         setState(prev => ({ ...prev, correctAnswer: card.Back }));
 
         if (isCorrect) {
-            audio.success?.play();  // Play success sound if loaded
+            audio.success?.play(); // Play success sound if loaded
             moveToNextCard();
         } else {
-            audio.failure?.play();  // Play failure sound if loaded
+            audio.failure?.play(); // Play failure sound if loaded
             setState(prev => ({
                 ...prev,
                 showCorrectAnswer: true,
@@ -108,7 +113,7 @@ export default function TestKnowledgeCards() {
     const router = useRouter();
     const { deckId } = router.query;
     const { state, setState, handleCheckAnswer, moveToNextCard } = useCardReview(deckId);
-    const { cards, currentIndex, userInput, showCorrectAnswer, correctAnswer, loading } = state;
+    const { cards, currentIndex, userInput, showCorrectAnswer, correctAnswer, loading, includeExamples } = state;
 
     return (
         <div className="container">
@@ -121,6 +126,7 @@ export default function TestKnowledgeCards() {
                     userInput={userInput}
                     showCorrectAnswer={showCorrectAnswer}
                     correctAnswer={correctAnswer}
+                    includeExamples={includeExamples}
                     onChangeInput={(e) => setState(prev => ({ ...prev, userInput: e.target.value }))}
                     onCheckAnswer={handleCheckAnswer}
                     onNextCard={moveToNextCard}
@@ -133,6 +139,19 @@ export default function TestKnowledgeCards() {
     );
 }
 
+function replaceWordsWithBlank(sentence, wordIndexes) {
+    let wordIndexesArr = wordIndexes.split(",").map(Number);
+    let words = sentence.split(" ");
+
+    for (let index of wordIndexesArr) {
+        if (index >= 0 && index < words.length) {
+            words[index] = "-------";
+        }
+    }
+
+    return words.filter(word => word !== "").join(" ");
+}
+
 // Component for card interaction
 function CardInteraction({
                              currentIndex,
@@ -141,6 +160,7 @@ function CardInteraction({
                              userInput,
                              showCorrectAnswer,
                              correctAnswer,
+                             includeExamples,
                              onChangeInput,
                              onCheckAnswer,
                              onNextCard
@@ -149,6 +169,9 @@ function CardInteraction({
         <div>
             <p>Card {currentIndex + 1} of {totalCards}</p>
             <p><strong>Question:</strong> {card.Front}</p>
+            {includeExamples && card.Example && (
+                <p><strong>Example:</strong> {replaceWordsWithBlank(card.Example, card.OccurrenceIndices)}</p>
+            )}
             <input
                 type="text"
                 value={userInput}

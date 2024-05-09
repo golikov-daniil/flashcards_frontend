@@ -1,4 +1,4 @@
-import React, {useState, useEffect} from 'react';
+import React, { useState, useEffect } from 'react';
 import styles from '@/styles/Settings.module.css';
 
 export default function Settings() {
@@ -8,18 +8,22 @@ export default function Settings() {
         'I fail to see how this is helpful', 'Incorrect',
         'Sad trombone', 'Wasted'
     ];
+    const exampleOptions = ['Yes', 'No'];
 
     const [selectedTheme, setSelectedTheme] = useState('');
     const [selectedSound, setSelectedSound] = useState('');
+    const [includeExamples, setIncludeExamples] = useState('');
 
     useEffect(() => {
         const fetchSettings = async () => {
             const savedTheme = localStorage.getItem('theme') || 'Light';
             const savedSound = localStorage.getItem('sound') || 'Buzzer';
+            const savedIncludeExamples = localStorage.getItem('includeExamples') || 'No';
+
             const sound = capitalize(savedSound.replaceAll('-', ' '));
-            console.log(sound);
             setSelectedTheme(savedTheme);
             setSelectedSound(sound);
+            setIncludeExamples(savedIncludeExamples);
         };
 
         fetchSettings();
@@ -36,6 +40,7 @@ export default function Settings() {
         document.documentElement.setAttribute('data-theme', selectedTheme.toLowerCase());
 
         localStorage.setItem('sound', selectedSound.replaceAll(' ', '-').toLowerCase());
+        localStorage.setItem('includeExamples', includeExamples);
 
         alert('Settings saved successfully!');
     };
@@ -65,6 +70,18 @@ export default function Settings() {
                 >
                     {availableSounds.map((sound) => (
                         <option key={sound} value={sound}>{sound}</option>
+                    ))}
+                </select>
+
+                <label className={styles.label} htmlFor="examples">Show Examples in Flashcards Check(Experimental)</label>
+                <select
+                    id="examples"
+                    value={includeExamples}
+                    onChange={(e) => setIncludeExamples(e.target.value)}
+                    className={'select'}
+                >
+                    {exampleOptions.map((option) => (
+                        <option key={option} value={option}>{option}</option>
                     ))}
                 </select>
 
