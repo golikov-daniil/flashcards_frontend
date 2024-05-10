@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import styles from '@/styles/Settings.module.css';
 
 export default function Settings() {
-    const availableThemes = ['Light', 'Dark'];
+    const availableThemes = ['Pink', 'Forest', "Default"];
     const availableSounds = [
         'Buzzer', 'Come on man', 'Fail jingle', 'Anime',
         'I fail to see how this is helpful', 'Incorrect',
@@ -16,7 +16,8 @@ export default function Settings() {
 
     useEffect(() => {
         const fetchSettings = async () => {
-            const savedTheme = localStorage.getItem('theme') || 'Light';
+            const savedTheme = localStorage.getItem('theme') || 'Default';
+
             const savedSound = localStorage.getItem('sound') || 'Buzzer';
             const savedIncludeExamples = localStorage.getItem('includeExamples') || 'No';
 

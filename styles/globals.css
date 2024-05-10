@@ -1,4 +1,35 @@
 :root {
+    --background-body: #FFFFFF;
+    /*--background-body: white;*/
+
+    --text-title: #333;
+    --border-input: #2b5463;
+    --shadow-input: rgba(0, 0, 0, 0.1);
+    --focus-border-input: #2b5463;
+    --focus-shadow-inner: rgba(0, 0, 0, 0.1);
+    --focus-shadow-outer: #2b5463;
+
+    --button-shadow: rgba(0, 0, 0, 0.1);
+    --button-hover-shadow: rgba(0, 0, 0, 0.2);
+
+    --button-view: #5C9EAD;
+    --button-view-hover: #4f8795;
+
+    --button-action: #326273;
+    --button-action-hover: #2b5463;
+
+    --button-utility: #E39774;
+    --button-utility-hover: #bd8062;
+
+    --header-background: #326273;
+    --link-hover-focus: #DDE392;
+    --link-text: white;
+
+    --background-settings: #fff;
+    --select-color: #f2f2f2;
+}
+
+[data-theme="pink"] {
     --background-body: #EABFCB;
     --text-title: #333;
     --border-input: #ccc;
@@ -25,36 +56,42 @@
 
     --background-settings: #fff;
     --select-color: #f2f2f2;
+
+    --deck-item-background: #d5b1b7;
 }
 
-[data-theme="light"] {
-    --background-body: #EABFCB;
+[data-theme="forest"] {
+    --background-body: #EEE1B3;
+    /*--background-body: white;*/
+
     --text-title: #333;
-    --border-input: #ccc;
+    --border-input: #7D8570;
     --shadow-input: rgba(0, 0, 0, 0.1);
-    --focus-border-input: #A4508B;
+    --focus-border-input: #7D8570;
     --focus-shadow-inner: rgba(0, 0, 0, 0.1);
-    --focus-shadow-outer: #A4508B;
+    --focus-shadow-outer: #7D8570;
 
     --button-shadow: rgba(0, 0, 0, 0.1);
     --button-hover-shadow: rgba(0, 0, 0, 0.2);
 
-    --button-view: #A4508B;
-    --button-view-hover: #964A7F;
+    --button-view: #7D8570;
+    --button-view-hover: #6d7261;
 
-    --button-action: #5F0A87;
-    --button-action-hover: #500972;
+    --button-action: #646F58;
+    --button-action-hover: #525c49;
 
-    --button-utility: #2F004F;
-    --button-utility-hover: #25003D;
+    --button-utility: #504B3A;
+    --button-utility-hover: #494435;
 
-    --header-background: #25003D;
-    --link-hover-focus: #a1d0ff;
+    --header-background: #504B3A;
+    --link-hover-focus: #DDE392;
     --link-text: white;
 
     --background-settings: #fff;
     --select-color: #f2f2f2;
 }
+
+
 body {
     margin: 0;
     padding: 0;
@@ -189,6 +226,7 @@ header {
 .navList li a:focus {
     color: var(--link-hover-focus);
 }
+
 .settingsForm {
     display: flex;
     flex-direction: column;
@@ -198,6 +236,7 @@ header {
     border-radius: 8px;
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 }
+
 .select {
     font-size: 1rem;
     padding: 8px;
@@ -205,4 +244,24 @@ header {
     border: 1px solid var(--border-input);
     background-color: var(--select-color);
     cursor: pointer;
+}
+
+.deck-item {
+    background: var(--deck-item-background);
+    flex: 1 1 calc(25% - 20px); /* Adjust width: 1st value is grow, 2nd is shrink, 3rd sets width */
+    box-sizing: border-box;    /* Include padding in width calculation */
+    padding: 10px 10px 30px 10px;
+    min-width: 385px;          /* Ensure width does not shrink below 450px */
+    max-width: 100%;           /* Prevent the width from exceeding the container width */
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); /* Optional shadow effect */
+}
+.deck-list{
+    display: flex;             /* Use flexbox for layout */
+    flex-wrap: wrap;           /* Allow wrapping of items */
+
+    gap: 20px;                 /* Adjust spacing between items as needed */
+    padding: 0;                /* Remove any default padding */
+    margin: 0;                 /* Remove any default margin */
+    list-style: none;
 }
