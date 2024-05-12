@@ -1,13 +1,21 @@
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import api from '@/api/axios'; // Adjust the path according to your project structure
 import styles from '@/styles/AddFlashcards.module.css';
-import {router} from "next/client"; // Import local styles
+import {useRouter} from 'next/router';
 
 export default function AddFlashcards() {
-    const { deckId } = router.query;
+    const router = useRouter();
+
+    const [deckId, setDeckId] = useState(null);
     const [front, setFront] = useState('');
     const [back, setBack] = useState('');
     const [example, setExample] = useState('');
+
+    useEffect(() => {
+        if (router.isReady) { // Make sure the router is ready
+            setDeckId(router.query.deckId);
+        }
+    }, [router.isReady, router.query.deckId]);
 
     const addFlashcard = async (event) => {
         event.preventDefault();
