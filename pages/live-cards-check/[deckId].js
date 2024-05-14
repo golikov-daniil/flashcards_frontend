@@ -14,13 +14,18 @@ export default function LiveTestKnowledgeCards() {
     const [loading, setLoading] = useState(false);
     const [showCorrectAnswer, setShowCorrectAnswer] = useState(false);
     const [correctAnswer, setCorrectAnswer] = useState('');
+    const [includeExamples, setIncludeExamples] = useState(true);
 
-    const { playSuccessSound, playFailureSound } = useAudioManager();
+    const {playSuccessSound, playFailureSound} = useAudioManager();
 
     useEffect(() => {
         if (deckId) {
             fetchReviewableCards();
         }
+
+        // Load the 'includeExamples' setting from local storage
+        const storedSetting = localStorage.getItem('includeExamples') === 'Yes';
+        setIncludeExamples(storedSetting);
     }, [deckId]);
 
     const fetchReviewableCards = async () => {
@@ -44,40 +49,68 @@ export default function LiveTestKnowledgeCards() {
 
     const handleCorrectAnswer = async () => {
         playSuccessSound();
-        setCorrectAnswer(cards[currentIndex].Back); // Save the correct answer to state
-        setShowCorrectAnswer(true);                // Show the correct answer
+        setCorrectAnswer(cards[currentIndex].Back);
+        setShowCorrectAnswer(true);
         await updateCardStatus(true);
     };
 
     const handleSkip = async () => {
-        setCorrectAnswer(cards[currentIndex].Back);  // Save the correct answer to state
-        setShowCorrectAnswer(true);                // Show the correct answer
+        playFailureSound();
+        setCorrectAnswer(cards[currentIndex].Back);
+        setShowCorrectAnswer(true);
         await updateCardStatus(false);
     };
 
     const updateCardStatus = async (remembered) => {
-        await api.post(`/update-card`, {
+        await api.post('/update-card', {
             CardID: cards[currentIndex].CardID, Remembered: remembered
         });
     };
     const moveToNextCard = () => {
         if (currentIndex < cards.length - 1) {
             setCurrentIndex(currentIndex + 1);
-            setUserInput(''); // Clear input for the next card
-            setShowCorrectAnswer(false);  // Hide correct answer for next card
+            setUserInput('');
+            setShowCorrectAnswer(false);
         } else {
             alert('You have completed the review of all cards in this deck.');
             setCards([]);
         }
     };
+
+    const replaceWordsWithBlank = (sentence, wordIndexes) => {
+        const wordIndexesArr = wordIndexes.split(',').map(Number);
+        const words = sentence.split(' ');
+
+        for (const index of wordIndexesArr) {
+            if (index >= 0 && index < words.length) {
+                words[index] = '-------';
+            }
+        }
+
+        return words.join(' ');
+    };
     // If the deck ID is not available yet or loading state is true, return null to avoid rendering anything
     if (!deckId || loading) return null;
     return (<div className="container">
-        <h1 className="title">Live Test Your Knowledge</h1>
-        {cards.length > 0 ? (<div>
-                <div>
+            <h1 className="title">Live Test Your Knowledge</h1>
+            {cards.length > 0 ? (<div>
                     <p>Card {currentIndex + 1} of {cards.length}</p>
-                    <p><strong>Question:</strong> {cards[currentIndex].Front}</p>
+                    <div className="card-container">
+                        <p className="card-back"><strong>Question:</strong> {cards[currentIndex].Front}</p>
+                        {cards[currentIndex].PartOfSpeech && (
+                            <p className="classifier part-of-speech">{cards[currentIndex].PartOfSpeech}</p>)}
+                        {cards[currentIndex].Classifiers && cards[currentIndex].Classifiers.split(' ').map((classifier, index) => (
+                            <p key={index} className="classifier additional-classifier">{classifier}</p>
+                        ))}
+                    </div>
+                    {includeExamples && cards[currentIndex].Example && (
+                        <p>
+                            <strong>Example:</strong> {replaceWordsWithBlank(cards[currentIndex].Example, cards[currentIndex].OccurrenceIndices)}
+                        </p>
+                    )}
+                    {cards[currentIndex].Synonyms && (
+                        <p><strong>Example:</strong> {cards[currentIndex].Synonyms}</p>
+                    )}
                     <input
                         type="text"
                         value={userInput}
@@ -87,12 +120,18 @@ export default function LiveTestKnowledgeCards() {
                         autoComplete="off"
                         disabled={showCorrectAnswer}
                     />
-                    {showCorrectAnswer ? (<>
-                        <p><strong>Correct Answer:</strong> {correctAnswer}</p>
-                        <button onClick={moveToNextCard} className="button view-button">Next Card</button>
-                    </>) : (<button onClick={handleSkip} className="button utility-button">Skip</button>)}
+                    {showCorrectAnswer ? (
+                        <>
+                            <p><strong>Correct Answer:</strong> {correctAnswer}</p>
+                            <button onClick={moveToNextCard} className="button view-button">Next Card</button>
+                        </>
+                    ) : (
+                        <button onClick={handleSkip} className="button utility-button">Skip</button>
+                    )}
                 </div>
-            </div>) :
-            (<NoCardsMessage/>)}
-    </div>);
+            ) : (
+                <NoCardsMessage/>
+            )}
+        </div>
+    );
 }

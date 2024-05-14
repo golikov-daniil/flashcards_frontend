@@ -65,9 +65,18 @@ export default function ReviewCards() {
                     <div>
                         <p>Card {currentIndex + 1} of {cards.length}</p>
                         <p><strong>Front:</strong> {cards[currentIndex].Front}</p>
-                        <p><strong>Back:</strong> {cards[currentIndex].Back}</p>
+                        <div className="card-container">
+                            <p className="card-back"><strong>Back:</strong> {cards[currentIndex].Back}</p>
+                            {cards[currentIndex].PartOfSpeech && (<p className="classifier part-of-speech">{cards[currentIndex].PartOfSpeech}</p>)}
+                            {cards[currentIndex].Classifiers && cards[currentIndex].Classifiers.split(' ').map((classifier, index) => (
+                                <p key={index} className="classifier additional-classifier">{classifier}</p>
+                            ))}
+                        </div>
                         {cards[currentIndex].Example && (
                             <p><strong>Example:</strong> {cards[currentIndex].Example}</p>
+                        )}
+                        {cards[currentIndex].Synonyms && (
+                            <p><strong>Example:</strong> {cards[currentIndex].Synonyms}</p>
                         )}
                     </div>
                     <button onClick={() => handleReview(cards[currentIndex].CardID, true)}

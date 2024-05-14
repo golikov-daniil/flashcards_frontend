@@ -164,9 +164,18 @@ function CardInteraction({
     return (
         <div>
             <p>Card {currentIndex + 1} of {totalCards}</p>
-            <p><strong>Question:</strong> {card.Front}</p>
+            <div className="card-container">
+                <p className="card-back"><strong>Question:</strong> {card.Front}</p>
+                {card.PartOfSpeech && <p className="classifier part-of-speech">{card.PartOfSpeech}</p>}
+                {card.Classifiers && card.Classifiers.split(' ').map((classifier, index) => (
+                    <p key={index} className="classifier additional-classifier">{classifier}</p>
+                ))}
+            </div>
             {includeExamples && card.Example && (
                 <p><strong>Example:</strong> {replaceWordsWithBlank(card.Example, card.OccurrenceIndices)}</p>
+            )}
+            {card.Synonyms && (
+                <p><strong>Example:</strong> {card.Synonyms}</p>
             )}
             <input
                 type="text"

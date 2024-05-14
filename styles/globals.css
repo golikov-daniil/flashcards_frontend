@@ -27,6 +27,8 @@
 
     --background-settings: #fff;
     --select-color: #f2f2f2;
+
+    --deck-item-background: #e8e8e8;
 }
 
 [data-theme="pink"] {
@@ -62,7 +64,6 @@
 
 [data-theme="forest"] {
     --background-body: #EEE1B3;
-    /*--background-body: white;*/
 
     --text-title: #333;
     --border-input: #7D8570;
@@ -170,14 +171,27 @@ body {
 .utility-button:hover {
     background-color: var(--button-utility-hover);
 }
-
+.active-button {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 8px var(--button-hover-shadow);
+    background-color: var(--button-action-hover);
+}
 .group-container {
     margin: 50px 0;
 }
-
 .group-container .button {
     margin-top: 10px;
     margin-right: 10px;
+}
+.button-group {
+    margin: 50px 0;
+    background: var(--deck-item-background);
+    flex: 1 1 calc(25% - 20px); /* Adjust width: 1st value is grow, 2nd is shrink, 3rd sets width */
+    box-sizing: border-box;    /* Include padding in width calculation */
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); /* Optional shadow effect */
+    width: fit-content;
 }
 
 .table {
@@ -265,3 +279,32 @@ header {
     margin: 0;                 /* Remove any default margin */
     list-style: none;
 }
+
+.card-container {
+    display: flex;
+    align-items: center;
+    margin-block-start: 1em;
+    margin-block-end: 1em;
+}
+
+.card-back {
+    margin: 0;
+}
+
+.classifier {
+    margin: 0 0 0 10px;
+    flex: 0 0 auto; /* Do not grow or shrink, use auto for natural size */
+    box-sizing: border-box;    /* Include padding in width calculation */
+    padding: 5px;
+    border-radius: 8px;
+}
+.part-of-speech {
+    background: var(--deck-item-background);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); /* Optional shadow effect */
+}
+.additional-classifier {
+    background: var(--button-view);
+    color: var(--link-text);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); /* Optional shadow effect */
+}
+
