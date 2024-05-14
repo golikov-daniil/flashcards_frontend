@@ -1,103 +1,77 @@
 :root {
-    --background-body: #FFFFFF;
-    /*--background-body: white;*/
+    /* Base colors */
+    --background-default: #FFFFFF;
+    --text-default: #333;
+    --link-default: white;
 
-    --text-title: #333;
-    --border-input: #2b5463;
-    --shadow-input: rgba(0, 0, 0, 0.1);
-    --focus-border-input: #2b5463;
-    --focus-shadow-inner: rgba(0, 0, 0, 0.1);
-    --focus-shadow-outer: #2b5463;
 
-    --button-shadow: rgba(0, 0, 0, 0.1);
-    --button-hover-shadow: rgba(0, 0, 0, 0.2);
+    --header-background: var(--primary-color);
 
-    --button-view: #5C9EAD;
-    --button-view-hover: #4f8795;
+    /* Primary theme colors */
+    --primary-color: #2b5463;
+    --primary-hover: #274c59;
 
-    --button-action: #326273;
-    --button-action-hover: #2b5463;
+    /* Secondary theme colors */
+    --secondary-color: #5C9EAD;
+    --secondary-hover: #4f8795;
 
-    --button-utility: #E39774;
-    --button-utility-hover: #bd8062;
 
-    --header-background: #326273;
-    --link-hover-focus: #DDE392;
-    --link-text: white;
+    /* Utility theme colors */
+    --utility-color: #E39774;
+    --utility-hover: #bd8062;
 
+
+    /* Shadow effects */
+    --shadow-default: rgba(0, 0, 0, 0.1);
+    --shadow-hover: rgba(0, 0, 0, 0.2);
+
+    /* Backgrounds */
     --background-settings: #fff;
-    --select-color: #f2f2f2;
-
+    --border-input: #ccc;
+    --background-light: #f2f2f2;
     --deck-item-background: #e8e8e8;
+
+    /* Special */
+    --highlight-color: #DDE392;
 }
 
 [data-theme="pink"] {
-    --background-body: #EABFCB;
-    --text-title: #333;
-    --border-input: #ccc;
-    --shadow-input: rgba(0, 0, 0, 0.1);
-    --focus-border-input: #A4508B;
-    --focus-shadow-inner: rgba(0, 0, 0, 0.1);
-    --focus-shadow-outer: #A4508B;
-
-    --button-shadow: rgba(0, 0, 0, 0.1);
-    --button-hover-shadow: rgba(0, 0, 0, 0.2);
-
-    --button-view: #A4508B;
-    --button-view-hover: #964A7F;
-
-    --button-action: #5F0A87;
-    --button-action-hover: #500972;
-
-    --button-utility: #2F004F;
-    --button-utility-hover: #25003D;
-
-    --header-background: #25003D;
-    --link-hover-focus: #a1d0ff;
-    --link-text: white;
-
-    --background-settings: #fff;
-    --select-color: #f2f2f2;
-
+    --background-default: #EABFCB;
     --deck-item-background: #d5b1b7;
+
+    --header-background: var(--utility-color);
+
+    --primary-color: #5F0A87;
+    --primary-hover: #500972;
+
+    --secondary-color: #A4508B;
+    --secondary-hover: #964A7F;
+
+    --utility-color: #2F004F;
+    --utility-hover: #25003D;
 }
 
 [data-theme="forest"] {
-    --background-body: #EEE1B3;
+    --background-default: #EEE1B3;
+    --deck-item-background: #e8e8e8;
 
-    --text-title: #333;
-    --border-input: #7D8570;
-    --shadow-input: rgba(0, 0, 0, 0.1);
-    --focus-border-input: #7D8570;
-    --focus-shadow-inner: rgba(0, 0, 0, 0.1);
-    --focus-shadow-outer: #7D8570;
+    --header-background: var(--utility-color);
 
-    --button-shadow: rgba(0, 0, 0, 0.1);
-    --button-hover-shadow: rgba(0, 0, 0, 0.2);
+    --primary-color: #646F58;
+    --primary-hover: #505a48;
 
-    --button-view: #7D8570;
-    --button-view-hover: #6d7261;
+    --secondary-color: #7D8570;
+    --secondary-hover: #6F7763;
 
-    --button-action: #646F58;
-    --button-action-hover: #525c49;
-
-    --button-utility: #504B3A;
-    --button-utility-hover: #494435;
-
-    --header-background: #504B3A;
-    --link-hover-focus: #DDE392;
-    --link-text: white;
-
-    --background-settings: #fff;
-    --select-color: #f2f2f2;
+    --utility-color: #504B3A;
+    --utility-hover: #454032;
 }
-
 
 body {
     margin: 0;
     padding: 0;
     font-family: Roboto, serif;
-    background-color: var(--background-body);
+    background-color: var(--background-default);
 }
 
 .container {
@@ -108,7 +82,7 @@ body {
 
 .title {
     text-align: center;
-    color: var(--text-title);
+    color: var(--text-default);
     margin-bottom: 20px;
 }
 
@@ -117,72 +91,75 @@ body {
     max-width: 300px;
     padding: 10px;
     margin: 10px 10px 10px 0;
-    border: 1px solid var(--border-input);
+    border: 1px solid var(--primary-color);
     border-radius: 5px;
-    box-shadow: inset 0 1px 3px var(--shadow-input);
+    box-shadow: inset 0 1px 3px var(--shadow-default);
     transition: border-color 0.3s, box-shadow 0.3s;
     font-size: 16px;
 }
 
 .inputField:focus {
-    border-color: var(--focus-border-input);
-    box-shadow: inset 0 1px 1px var(--focus-shadow-inner), 0 0 4px var(--focus-shadow-outer);
+    border-color: var(--primary-color);
+    box-shadow: inset 0 1px 1px var(--shadow-default), 0 0 4px var(--primary-color);
     outline: none;
 }
 
 .button {
     padding: 12px 24px;
-    color: var(--link-text);
+    color: var(--link-default);
     border: none;
     border-radius: 8px;
     cursor: pointer;
     font-size: 18px;
-    transition: background-color 0.3s, transform 0.2s;
-    box-shadow: 0 4px 6px var(--button-shadow);
+    transition: background-color 0.3s, transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 4px 6px var(--shadow-default);
     text-decoration: none;
     margin-right: 20px;
 }
 
 .button:hover {
     transform: translateY(-2px);
-    box-shadow: 0 6px 8px var(--button-hover-shadow);
+    box-shadow: 0 6px 8px var(--shadow-hover);
 }
 
 .view-button {
-    background-color: var(--button-view);
+    background-color: var(--secondary-color);
 }
 
 .view-button:hover {
-    background-color: var(--button-view-hover);
+    background-color: var(--secondary-hover);
 }
 
 .action-button {
-    background-color: var(--button-action);
+    background-color: var(--primary-color);
 }
 
 .action-button:hover {
-    background-color: var(--button-action-hover);
+    background-color: var(--primary-hover);
 }
 
 .utility-button {
-    background-color: var(--button-utility);
+    background-color: var(--utility-color);
 }
 
 .utility-button:hover {
-    background-color: var(--button-utility-hover);
+    background-color: var(--utility-hover);
 }
+
 .active-button {
     transform: translateY(-2px);
-    box-shadow: 0 6px 8px var(--button-hover-shadow);
-    background-color: var(--button-action-hover);
+    box-shadow: 0 6px 8px var(--shadow-hover);
 }
+
 .group-container {
     margin: 50px 0;
 }
+
 .group-container .button {
     margin-top: 10px;
     margin-right: 10px;
 }
+
 .button-group {
     margin: 50px 0;
     background: var(--deck-item-background);
@@ -190,7 +167,7 @@ body {
     box-sizing: border-box;    /* Include padding in width calculation */
     padding: 20px;
     border-radius: 8px;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); /* Optional shadow effect */
+    box-shadow: 0 2px 4px var(--shadow-default); /* Optional shadow effect */
     width: fit-content;
 }
 
@@ -203,17 +180,17 @@ body {
 .th, .td {
     padding: 8px;
     text-align: left;
-    border-bottom: 1px solid var(--header-background);
+    border-bottom: 1px solid var(--utility-color);
 }
 
 .tr {
-    background-color: var(--header-background);
-    color: var(--link-text);
+    background-color: var(--utility-color);
+    color: var(--link-default);
 }
 
 header {
     background-color: var(--header-background);
-    color: var(--link-text);
+    color: var(--link-default);
     padding: 10px 20px;
     text-align: center;
 }
@@ -231,14 +208,14 @@ header {
 }
 
 .navList li a {
-    color: var(--link-text);
+    color: var(--link-default);
     text-decoration: none;
     transition: color 0.3s;
 }
 
 .navList li a:hover,
 .navList li a:focus {
-    color: var(--link-hover-focus);
+    color: var(--highlight-color);
 }
 
 .settingsForm {
@@ -248,7 +225,7 @@ header {
     padding: 20px;
     background-color: var(--background-settings);
     border-radius: 8px;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 4px 8px var(--shadow-default);
 }
 
 .select {
@@ -256,7 +233,7 @@ header {
     padding: 8px;
     border-radius: 4px;
     border: 1px solid var(--border-input);
-    background-color: var(--select-color);
+    background-color: var(--background-light);
     cursor: pointer;
 }
 
@@ -268,7 +245,7 @@ header {
     min-width: 385px;          /* Ensure width does not shrink below 450px */
     max-width: 100%;           /* Prevent the width from exceeding the container width */
     border-radius: 8px;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); /* Optional shadow effect */
+    box-shadow: 0 2px 4px var(--shadow-default); /* Optional shadow effect */
 }
 .deck-list{
     display: flex;             /* Use flexbox for layout */
@@ -300,11 +277,10 @@ header {
 }
 .part-of-speech {
     background: var(--deck-item-background);
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); /* Optional shadow effect */
+    box-shadow: 0 2px 4px var(--shadow-default); /* Optional shadow effect */
 }
 .additional-classifier {
-    background: var(--button-view);
-    color: var(--link-text);
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); /* Optional shadow effect */
+    background: var(--secondary-color);
+    color: var(--link-default);
+    box-shadow: 0 2px 4px var(--shadow-default); /* Optional shadow effect */
 }
-
