@@ -11,6 +11,7 @@ export default function ReviewCards() {
     const [cards, setCards] = useState([]);
     const [currentIndex, setCurrentIndex] = useState(0);
     const [loading, setLoading] = useState(true);
+    const [cardImage, setCardImage] = useState(null);
 
     useEffect(() => {
         const fetchReviewableCards = async () => {
@@ -29,6 +30,26 @@ export default function ReviewCards() {
             fetchReviewableCards();
         }
     }, [deckId]);
+
+    useEffect(() => {
+        if (cards.length > 0) {
+            fetchCardImage(cards[currentIndex].ImageNo);
+        }
+    }, [currentIndex, cards]);
+
+    const fetchCardImage = async (imageNo) => {
+        try {
+            if (imageNo) {
+                const res = await api.get(`images/${imageNo}`, { responseType: 'blob' });
+                const imageUrl = URL.createObjectURL(res.data);
+                setCardImage(imageUrl);
+            } else {
+                setCardImage(null);
+            }
+        } catch (error) {
+            alert('Failed to fetch card image: ' + error.message);
+        }
+    };
 
     const { playSuccessSound, playFailureSound } = useAudioManager();
 
@@ -76,7 +97,10 @@ export default function ReviewCards() {
                             <p><strong>Example:</strong> {cards[currentIndex].Example}</p>
                         )}
                         {cards[currentIndex].Synonyms && (
-                            <p><strong>Example:</strong> {cards[currentIndex].Synonyms}</p>
+                            <p><strong>Synonyms:</strong> {cards[currentIndex].Synonyms}</p>
+                        )}
+                        {cardImage && (
+                            <img src={cardImage} alt="Card Image" className="card-image" />
                         )}
                     </div>
                     <button onClick={() => handleReview(cards[currentIndex].CardID, true)}

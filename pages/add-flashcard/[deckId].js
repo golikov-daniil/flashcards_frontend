@@ -25,39 +25,47 @@ export default function AddFlashcards() {
 
     // General handler for all input changes
     const handleInputChange = (event) => {
-        const { name, value } = event.target;
-        setFlashcardData((prevData) => ({
-            ...prevData,
-            [name]: value,
-        }));
+        const {name, type, value, files} = event.target;
+        if (type === "file") {
+            setFlashcardData((prevData) => ({
+                ...prevData,
+                [name]: files[0] // Assuming single file upload
+            }));
+        } else {
+            setFlashcardData((prevData) => ({
+                ...prevData,
+                [name]: value,
+            }));
+        }
     };
+
 
     const addFlashcard = async (event) => {
         event.preventDefault();
+        const formData = new FormData();
+        formData.append('DeckID', parseInt(deckId, 10));
+        formData.append('Front', flashcardData.front.trim());
+        formData.append('Back', flashcardData.back.trim());
+        formData.append('Example', flashcardData.example.trim());
+        formData.append('Synonyms', flashcardData.synonyms.trim());
+        formData.append('Classifiers', flashcardData.classifiers.trim());
+        formData.append('PartOfSpeech', flashcardData.partOfSpeech.trim());
+        formData.append('image', flashcardData.image);
+
         try {
-            const res = await api.post('/flashcards', {
-                DeckID: parseInt(deckId, 10),
-                Front: flashcardData.front.trim(),
-                Back: flashcardData.back.trim(),
-                Example: flashcardData.example.trim(),
-                Synonyms: flashcardData.synonyms.trim(),
-                Classifiers: flashcardData.classifiers.trim(),
-                PartOfSpeech: flashcardData.partOfSpeech.trim(),
+            const res = await api.post('/flashcards', formData, {
+                headers: {
+                    'Content-Type': 'multipart/form-data'
+                }
             });
             alert('Flashcard added successfully');
-            // Clear all form fields
-            setFlashcardData({
-                front: '',
-                back: '',
-                example: '',
-                synonyms: '',
-                classifiers: '',
-                partOfSpeech: '',
-            });
+            //reload the page
+            router.reload();
         } catch (error) {
             alert('Error adding flashcard: ' + error.message);
         }
     };
+
 
     return (
         <div className={styles.formContainer}>
@@ -113,6 +121,13 @@ export default function AddFlashcards() {
                     placeholder="Part of Speech"
                     className={`${styles.inputField} inputField`}
                 />
+                <input
+                    type="file"
+                    name="image"
+                    onChange={handleInputChange}
+                    className={`${styles.inputField} inputField`}
+                />
+
                 <button type="submit" className="button view-button">Add Flashcard</button>
             </form>
         </div>

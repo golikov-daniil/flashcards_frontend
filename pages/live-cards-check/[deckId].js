@@ -15,6 +15,8 @@ export default function LiveTestKnowledgeCards() {
     const [showCorrectAnswer, setShowCorrectAnswer] = useState(false);
     const [correctAnswer, setCorrectAnswer] = useState('');
     const [includeExamples, setIncludeExamples] = useState(true);
+    const [cardImage, setCardImage] = useState(null);
+
 
     const {playSuccessSound, playFailureSound} = useAudioManager();
 
@@ -89,6 +91,25 @@ export default function LiveTestKnowledgeCards() {
 
         return words.join(' ');
     };
+    useEffect(() => {
+        if (cards.length > 0) {
+            fetchCardImage(cards[currentIndex].ImageNo);
+        }
+    }, [currentIndex, cards]);
+
+    const fetchCardImage = async (imageNo) => {
+        try {
+            if (imageNo) {
+                const res = await api.get(`images/${imageNo}`, {responseType: 'blob'});
+                const imageUrl = URL.createObjectURL(res.data);
+                setCardImage(imageUrl);
+            } else {
+                setCardImage(null);
+            }
+        } catch (error) {
+            alert('Failed to fetch card image: ' + error.message);
+        }
+    };
     // If the deck ID is not available yet or loading state is true, return null to avoid rendering anything
     if (!deckId || loading) return null;
     return (<div className="container">
@@ -109,7 +130,10 @@ export default function LiveTestKnowledgeCards() {
                         </p>
                     )}
                     {cards[currentIndex].Synonyms && (
-                        <p><strong>Example:</strong> {cards[currentIndex].Synonyms}</p>
+                        <p><strong>Synonyms:</strong> {cards[currentIndex].Synonyms}</p>
+                    )}
+                    {cardImage && (
+                        <img src={cardImage} alt="Card Image" className="card-image" />
                     )}
                     <input
                         type="text"

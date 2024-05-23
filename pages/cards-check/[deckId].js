@@ -1,6 +1,6 @@
-import React, {useEffect, useState} from 'react';
+import React, { useEffect, useState } from 'react';
 import api from '@/api/axios';
-import {useRouter} from 'next/router';
+import { useRouter } from 'next/router';
 import NoCardsMessage from "@/components/NoCardsMessage";
 import useAudioManager from "@/components/AudioManager";
 
@@ -15,12 +15,12 @@ function useCardReview(deckId) {
         showCorrectAnswer: false,
         correctAnswer: '',
         reviewMode: false,
-        includeExamples: true // Default to true initially
+        includeExamples: true, // Default to true initially
+        cardImage: null
     });
     const { playSuccessSound, playFailureSound } = useAudioManager();
 
     useEffect(() => {
-
         const fetchReviewableCards = async () => {
             try {
                 const res = await api.get(`reviewable-cards/${deckId}`);
@@ -32,6 +32,9 @@ function useCardReview(deckId) {
                     reviewMode: false,
                     loading: false
                 }));
+                if (res.data.length > 0) {
+                    fetchCardImage(res.data[0].ImageNo);
+                }
             } catch (error) {
                 alert('Failed to fetch cards: ' + error.message);
                 setState(prev => ({...prev, loading: false}));
@@ -69,15 +72,31 @@ function useCardReview(deckId) {
         }
     };
 
+    const fetchCardImage = async (imageNo) => {
+        try {
+            if (imageNo) {
+                const res = await api.get(`images/${imageNo}`, { responseType: 'blob' });
+                const imageUrl = URL.createObjectURL(res.data);
+                setState(prev => ({ ...prev, cardImage: imageUrl }));
+            } else {
+                setState(prev => ({ ...prev, cardImage: null }));
+            }
+        } catch (error) {
+            alert('Failed to fetch card image: ' + error.message);
+        }
+    };
+
     const moveToNextCard = () => {
         const {cards, currentIndex, incorrectCards} = state;
-        if (currentIndex < cards.length - 1) {
+        const nextIndex = currentIndex + 1;
+        if (nextIndex < cards.length) {
             setState(prev => ({
                 ...prev,
-                currentIndex: prev.currentIndex + 1,
+                currentIndex: nextIndex,
                 showCorrectAnswer: false,
                 userInput: ''
             }));
+            fetchCardImage(cards[nextIndex].ImageNo);
         } else if (incorrectCards.length > 0) {
             setState({
                 ...state,
@@ -107,7 +126,7 @@ export default function TestKnowledgeCards() {
     const router = useRouter();
     const {deckId} = router.query;
     const {state, setState, handleCheckAnswer, moveToNextCard} = useCardReview(deckId);
-    const {cards, currentIndex, userInput, showCorrectAnswer, correctAnswer, loading, includeExamples} = state;
+    const {cards, currentIndex, userInput, showCorrectAnswer, correctAnswer, loading, includeExamples, cardImage} = state;
 
     // If the deck ID is not available yet or loading state is true, return null to avoid rendering anything
     if (!deckId || loading) return null;
@@ -124,6 +143,7 @@ export default function TestKnowledgeCards() {
                     showCorrectAnswer={showCorrectAnswer}
                     correctAnswer={correctAnswer}
                     includeExamples={includeExamples}
+                    cardImage={cardImage}
                     onChangeInput={(e) => setState(prev => ({...prev, userInput: e.target.value}))}
                     onCheckAnswer={handleCheckAnswer}
                     onNextCard={moveToNextCard}
@@ -157,6 +177,7 @@ function CardInteraction({
                              showCorrectAnswer,
                              correctAnswer,
                              includeExamples,
+                             cardImage,
                              onChangeInput,
                              onCheckAnswer,
                              onNextCard
@@ -175,7 +196,10 @@ function CardInteraction({
                 <p><strong>Example:</strong> {replaceWordsWithBlank(card.Example, card.OccurrenceIndices)}</p>
             )}
             {card.Synonyms && (
-                <p><strong>Example:</strong> {card.Synonyms}</p>
+                <p><strong>Synonyms:</strong> {card.Synonyms}</p>
+            )}
+            {cardImage && (
+                <img src={cardImage} alt="Card Image" className="card-image" />
             )}
             <input
                 type="text"
