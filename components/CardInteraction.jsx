@@ -15,7 +15,9 @@ function CardInteraction({
                          }) {
     return (
         <div>
-            <p>Card {currentIndex + 1} of {totalCards}</p>
+            <p>
+                Card {currentIndex + 1} of {totalCards > 10 ? `10 (total: ${totalCards})` : totalCards}
+            </p>
             <div className="card-container">
                 <p className="card-back"><strong>Question:</strong> {card.Front}</p>
                 {card.PartOfSpeech && <p className="classifier part-of-speech">{card.PartOfSpeech}</p>}
@@ -30,7 +32,7 @@ function CardInteraction({
                 <p><strong>Synonyms:</strong> {card.Synonyms}</p>
             )}
             {cardImage && (
-                <img src={cardImage} alt="Card Image" className="card-image" />
+                <img src={cardImage} alt="Card Image" className="card-image"/>
             )}
             <input
                 type="text"

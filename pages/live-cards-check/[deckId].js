@@ -16,6 +16,7 @@ export default function LiveTestKnowledgeCards() {
     const [showCorrectAnswer, setShowCorrectAnswer] = useState(false);
     const [includeExamples, setIncludeExamples] = useState(true);
     const [cardImage, setCardImage] = useState(null);
+    const [incorrectCards, setIncorrectCards] = useState([]);
 
     const { playSuccessSound, playFailureSound } = useAudioManager();
 
@@ -47,6 +48,7 @@ export default function LiveTestKnowledgeCards() {
 
     const handleSkip = async () => {
         playFailureSound();
+        setIncorrectCards(previousCards => [...previousCards, cards[currentIndex]]);
         setShowCorrectAnswer(true);
         await updateCardStatus(false);
     };
@@ -70,20 +72,23 @@ export default function LiveTestKnowledgeCards() {
     };
 
     const onNextCard = () => {
-        if (currentIndex < cards.length - 1) {
-            setCurrentIndex(currentIndex + 1);
+        const nextIndex = currentIndex + 1;
+        if (nextIndex >= 10 || nextIndex >= cards.length) {
+            // Redirect to results page when word count is reached or no more cards are available
+            router.push({
+                pathname: '/results-page',
+                query: {
+                    totalCards: cards.length,
+                    incorrectCards: JSON.stringify(incorrectCards)
+                }
+            });
+        } else {
+            setCurrentIndex(nextIndex);
             setUserInput('');
             setShowCorrectAnswer(false);
-        } else {
-            alert('You have completed the review of all cards in this deck.');
-            setCards([]);
+            fetchCardImage(cards[nextIndex].ImageNo);
         }
     };
-    useEffect(() => {
-        if (cards.length > 0) {
-            fetchCardImage(cards[currentIndex].ImageNo);
-        }
-    }, [currentIndex, cards]);
 
     const fetchCardImage = async (imageNo) => {
         try {
