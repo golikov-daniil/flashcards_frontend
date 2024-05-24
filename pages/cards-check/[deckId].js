@@ -30,7 +30,6 @@ export default function TestKnowledgeCards() {
                     setState(prev => ({
                         ...prev,
                         cards: res.data,
-                        currentIndex: 0,
                         loading: false
                     }));
                     if (res.data.length > 0) {

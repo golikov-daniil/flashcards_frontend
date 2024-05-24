@@ -33,7 +33,6 @@ export default function LiveTestKnowledgeCards() {
         try {
             const res = await api.get(`reviewable-cards/${deckId}`);
             setCards(res.data);
-            setCurrentIndex(0);
         } catch (error) {
             alert('Failed to fetch cards: ' + error.message);
         } finally {
