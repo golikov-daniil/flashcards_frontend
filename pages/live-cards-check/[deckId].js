@@ -1,31 +1,28 @@
-import React, {useEffect, useState} from 'react';
+import React, { useEffect, useState } from 'react';
 import api from '@/api/axios';
-import {useRouter} from 'next/router';
+import { useRouter } from 'next/router';
 import NoCardsMessage from "@/components/NoCardsMessage";
 import useAudioManager from "@/components/AudioManager";
+import CardInteraction from "@/components/CardInteraction";  // Import the external component
 
 export default function LiveTestKnowledgeCards() {
     const router = useRouter();
-    const {deckId} = router.query;
+    const { deckId } = router.query;
 
     const [cards, setCards] = useState([]);
     const [currentIndex, setCurrentIndex] = useState(0);
     const [userInput, setUserInput] = useState('');
     const [loading, setLoading] = useState(false);
     const [showCorrectAnswer, setShowCorrectAnswer] = useState(false);
-    const [correctAnswer, setCorrectAnswer] = useState('');
     const [includeExamples, setIncludeExamples] = useState(true);
     const [cardImage, setCardImage] = useState(null);
 
-
-    const {playSuccessSound, playFailureSound} = useAudioManager();
+    const { playSuccessSound, playFailureSound } = useAudioManager();
 
     useEffect(() => {
         if (deckId) {
             fetchReviewableCards();
         }
-
-        // Load the 'includeExamples' setting from local storage
         const storedSetting = localStorage.getItem('includeExamples') === 'Yes';
         setIncludeExamples(storedSetting);
     }, [deckId]);
@@ -42,23 +39,14 @@ export default function LiveTestKnowledgeCards() {
             setLoading(false);
         }
     };
-
-    useEffect(() => {
-        if (userInput.trim().toLowerCase() === cards[currentIndex]?.Back.trim().toLowerCase()) {
-            handleCorrectAnswer();
-        }
-    }, [userInput]);
-
     const handleCorrectAnswer = async () => {
         playSuccessSound();
-        setCorrectAnswer(cards[currentIndex].Back);
         setShowCorrectAnswer(true);
         await updateCardStatus(true);
     };
 
     const handleSkip = async () => {
         playFailureSound();
-        setCorrectAnswer(cards[currentIndex].Back);
         setShowCorrectAnswer(true);
         await updateCardStatus(false);
     };
@@ -68,7 +56,20 @@ export default function LiveTestKnowledgeCards() {
             CardID: cards[currentIndex].CardID, Remembered: remembered
         });
     };
-    const moveToNextCard = () => {
+    const onChangeInput = (value) => {
+        setUserInput(value);
+        if (value.trim().toLowerCase() === cards[currentIndex]?.Back.trim().toLowerCase()) {
+            handleCorrectAnswer();
+        }
+    };
+
+    const onCheckAnswer = async () => {
+        if (userInput.trim().toLowerCase() !== cards[currentIndex]?.Back.trim().toLowerCase()) {
+            handleSkip();
+        }
+    };
+
+    const onNextCard = () => {
         if (currentIndex < cards.length - 1) {
             setCurrentIndex(currentIndex + 1);
             setUserInput('');
@@ -77,19 +78,6 @@ export default function LiveTestKnowledgeCards() {
             alert('You have completed the review of all cards in this deck.');
             setCards([]);
         }
-    };
-
-    const replaceWordsWithBlank = (sentence, wordIndexes) => {
-        const wordIndexesArr = wordIndexes.split(',').map(Number);
-        const words = sentence.split(' ');
-
-        for (const index of wordIndexesArr) {
-            if (index >= 0 && index < words.length) {
-                words[index] = '-------';
-            }
-        }
-
-        return words.join(' ');
     };
     useEffect(() => {
         if (cards.length > 0) {
@@ -112,49 +100,24 @@ export default function LiveTestKnowledgeCards() {
     };
     // If the deck ID is not available yet or loading state is true, return null to avoid rendering anything
     if (!deckId || loading) return null;
-    return (<div className="container">
+    return (
+        <div className="container">
             <h1 className="title">Live Test Your Knowledge</h1>
-            {cards.length > 0 ? (<div>
-                    <p>Card {currentIndex + 1} of {cards.length}</p>
-                    <div className="card-container">
-                        <p className="card-back"><strong>Question:</strong> {cards[currentIndex].Front}</p>
-                        {cards[currentIndex].PartOfSpeech && (
-                            <p className="classifier part-of-speech">{cards[currentIndex].PartOfSpeech}</p>)}
-                        {cards[currentIndex].Classifiers && cards[currentIndex].Classifiers.split(' ').map((classifier, index) => (
-                            <p key={index} className="classifier additional-classifier">{classifier}</p>
-                        ))}
-                    </div>
-                    {includeExamples && cards[currentIndex].Example && (
-                        <p>
-                            <strong>Example:</strong> {replaceWordsWithBlank(cards[currentIndex].Example, cards[currentIndex].OccurrenceIndices)}
-                        </p>
-                    )}
-                    {cards[currentIndex].Synonyms && (
-                        <p><strong>Synonyms:</strong> {cards[currentIndex].Synonyms}</p>
-                    )}
-                    {cardImage && (
-                        <img src={cardImage} alt="Card Image" className="card-image" />
-                    )}
-                    <input
-                        type="text"
-                        value={userInput}
-                        onChange={(e) => setUserInput(e.target.value)}
-                        placeholder="Type your answer here"
-                        className="inputField"
-                        autoComplete="off"
-                        disabled={showCorrectAnswer}
-                    />
-                    {showCorrectAnswer ? (
-                        <>
-                            <p><strong>Correct Answer:</strong> {correctAnswer}</p>
-                            <button onClick={moveToNextCard} className="button view-button">Next Card</button>
-                        </>
-                    ) : (
-                        <button onClick={handleSkip} className="button utility-button">Skip</button>
-                    )}
-                </div>
+            {cards.length > 0 ? (
+                <CardInteraction
+                    currentIndex={currentIndex}
+                    totalCards={cards.length}
+                    card={cards[currentIndex]}
+                    userInput={userInput}
+                    showCorrectAnswer={showCorrectAnswer}
+                    includeExamples={includeExamples}
+                    cardImage={cardImage}
+                    onChangeInput={(e) => onChangeInput(e.target.value)}
+                    onCheckAnswer={onCheckAnswer}
+                    onNextCard={onNextCard}
+                />
             ) : (
-                <NoCardsMessage/>
+                <NoCardsMessage />
             )}
         </div>
     );
