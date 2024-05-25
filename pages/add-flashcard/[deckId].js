@@ -62,7 +62,7 @@ export default function AddFlashcards() {
             //reload the page
             router.reload();
         } catch (error) {
-            alert('Error adding flashcard: ' + error.message);
+            alert('Error adding flashcard: ' + error.response.data);
         }
     };
 
