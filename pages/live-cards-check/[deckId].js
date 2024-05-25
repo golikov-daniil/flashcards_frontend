@@ -3,7 +3,8 @@ import api from '@/api/axios';
 import { useRouter } from 'next/router';
 import NoCardsMessage from "@/components/NoCardsMessage";
 import useAudioManager from "@/components/AudioManager";
-import CardInteraction from "@/components/CardInteraction";  // Import the external component
+import CardInteraction from "@/components/CardInteraction";
+import shuffleCards from "@/utils/ShuffleCards";
 
 export default function LiveTestKnowledgeCards() {
     const router = useRouter();
@@ -31,8 +32,13 @@ export default function LiveTestKnowledgeCards() {
     const fetchReviewableCards = async () => {
         setLoading(true);
         try {
+            const shuffle = localStorage.getItem('shuffle') === 'Yes';
             const res = await api.get(`reviewable-cards/${deckId}`);
-            setCards(res.data);
+            let fetchedCards = res.data;
+            if (shuffle) {
+                fetchedCards = shuffleCards(fetchedCards);
+            }
+            setCards(fetchedCards);
         } catch (error) {
             alert('Failed to fetch cards: ' + error.message);
         } finally {

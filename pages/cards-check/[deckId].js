@@ -4,6 +4,7 @@ import {useRouter} from 'next/router';
 import NoCardsMessage from "@/components/NoCardsMessage";
 import useAudioManager from "@/components/AudioManager";
 import CardInteraction from "@/components/CardInteraction";
+import shuffleCards from "@/utils/ShuffleCards";
 
 // Main Component
 export default function TestKnowledgeCards() {
@@ -20,16 +21,22 @@ export default function TestKnowledgeCards() {
         showCorrectAnswer: false,
         includeExamples: true,
         cardImage: null,
+        shuffle: false,
     });
 
     useEffect(() => {
         const fetchReviewableCards = async () => {
             if (deckId) {
                 try {
+                    const shuffle = localStorage.getItem('shuffle') === 'Yes';
                     const res = await api.get(`reviewable-cards/${deckId}`);
+                    let fetchedCards = res.data;
+                    if (shuffle) {
+                        fetchedCards = shuffleCards(fetchedCards);
+                    }
                     setState(prev => ({
                         ...prev,
-                        cards: res.data,
+                        cards: fetchedCards,
                         loading: false
                     }));
                     if (res.data.length > 0) {

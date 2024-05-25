@@ -3,6 +3,7 @@ import api from '@/api/axios';
 import { useRouter } from "next/router";
 import NoCardsMessage from "@/components/NoCardsMessage";
 import useAudioManager from "@/components/AudioManager";
+import shuffleCards from "@/utils/ShuffleCards";
 
 export default function ReviewCards() {
     const router = useRouter();
@@ -16,9 +17,13 @@ export default function ReviewCards() {
     useEffect(() => {
         const fetchReviewableCards = async () => {
             try {
+                const shuffle = localStorage.getItem('shuffle') === 'Yes';
                 const res = await api.get(`reviewable-cards/${deckId}`);
-                setCards(res.data);
-                setCurrentIndex(0);
+                let fetchedCards = res.data;
+                if (shuffle) {
+                    fetchedCards = shuffleCards(fetchedCards);
+                }
+                setCards(fetchedCards);
             } catch (error) {
                 alert('Failed to fetch cards: ' + error.message);
             } finally {

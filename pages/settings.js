@@ -9,10 +9,12 @@ export default function Settings() {
         'Sad trombone', 'Wasted'
     ];
     const exampleOptions = ['Yes', 'No'];
+    const shuffleOptions= ['Yes', 'No'];
 
     const [selectedTheme, setSelectedTheme] = useState('');
     const [selectedSound, setSelectedSound] = useState('');
     const [includeExamples, setIncludeExamples] = useState('');
+    const [shuffle, setShuffle] = useState('');
 
     useEffect(() => {
         const fetchSettings = async () => {
@@ -20,11 +22,13 @@ export default function Settings() {
 
             const savedSound = localStorage.getItem('sound') || 'Buzzer';
             const savedIncludeExamples = localStorage.getItem('includeExamples') || 'No';
+            const savedShuffle = localStorage.getItem('shuffle') || 'No';
 
             const sound = capitalize(savedSound.replaceAll('-', ' '));
             setSelectedTheme(savedTheme);
             setSelectedSound(sound);
             setIncludeExamples(savedIncludeExamples);
+            setShuffle(savedShuffle);
         };
 
         fetchSettings();
@@ -42,6 +46,7 @@ export default function Settings() {
 
         localStorage.setItem('sound', selectedSound.replaceAll(' ', '-').toLowerCase());
         localStorage.setItem('includeExamples', includeExamples);
+        localStorage.setItem('shuffle', shuffle);
 
         alert('Settings saved successfully!');
     };
@@ -74,7 +79,8 @@ export default function Settings() {
                     ))}
                 </select>
 
-                <label className={styles.label} htmlFor="examples">Show Examples in Flashcards Check(Experimental)</label>
+                <label className={styles.label} htmlFor="examples">Show Examples in Flashcards
+                    Check(Experimental)</label>
                 <select
                     id="examples"
                     value={includeExamples}
@@ -85,7 +91,17 @@ export default function Settings() {
                         <option key={option} value={option}>{option}</option>
                     ))}
                 </select>
-
+                <label className={styles.label} htmlFor="examples">Shuffle cards in checks</label>
+                <select
+                    id="shuffle"
+                    value={shuffle}
+                    onChange={(e) => setShuffle(e.target.value)}
+                    className={'select'}
+                >
+                    {shuffleOptions.map((option) => (
+                        <option key={option} value={option}>{option}</option>
+                    ))}
+                </select>
                 <button className="button utility-button" onClick={handleSaveSettings}>
                     Save Settings
                 </button>
