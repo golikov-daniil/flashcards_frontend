@@ -166,7 +166,7 @@ body {
     margin: 50px 0;
     background: var(--deck-item-background);
     flex: 1 1 calc(25% - 20px); /* Adjust width: 1st value is grow, 2nd is shrink, 3rd sets width */
-    box-sizing: border-box;    /* Include padding in width calculation */
+    box-sizing: border-box; /* Include padding in width calculation */
     padding: 20px;
     border-radius: 8px;
     box-shadow: 0 2px 4px var(--shadow-default); /* Optional shadow effect */
@@ -242,20 +242,21 @@ header {
 .deck-item {
     background: var(--deck-item-background);
     flex: 1 1 calc(25% - 20px); /* Adjust width: 1st value is grow, 2nd is shrink, 3rd sets width */
-    box-sizing: border-box;    /* Include padding in width calculation */
+    box-sizing: border-box; /* Include padding in width calculation */
     padding: 10px 10px 30px 10px;
-    min-width: 385px;          /* Ensure width does not shrink below 450px */
-    max-width: 100%;           /* Prevent the width from exceeding the container width */
+    min-width: 385px; /* Ensure width does not shrink below 450px */
+    max-width: 100%; /* Prevent the width from exceeding the container width */
     border-radius: 8px;
     box-shadow: 0 2px 4px var(--shadow-default); /* Optional shadow effect */
 }
-.deck-list{
-    display: flex;             /* Use flexbox for layout */
-    flex-wrap: wrap;           /* Allow wrapping of items */
 
-    gap: 20px;                 /* Adjust spacing between items as needed */
-    padding: 0;                /* Remove any default padding */
-    margin: 0;                 /* Remove any default margin */
+.deck-list {
+    display: flex; /* Use flexbox for layout */
+    flex-wrap: wrap; /* Allow wrapping of items */
+
+    gap: 20px; /* Adjust spacing between items as needed */
+    padding: 0; /* Remove any default padding */
+    margin: 0; /* Remove any default margin */
     list-style: none;
 }
 
@@ -273,14 +274,16 @@ header {
 .classifier {
     margin: 0 0 0 10px;
     flex: 0 0 auto; /* Do not grow or shrink, use auto for natural size */
-    box-sizing: border-box;    /* Include padding in width calculation */
+    box-sizing: border-box; /* Include padding in width calculation */
     padding: 5px;
     border-radius: 8px;
 }
+
 .part-of-speech {
     background: var(--deck-item-background);
     box-shadow: 0 2px 4px var(--shadow-default); /* Optional shadow effect */
 }
+
 .additional-classifier {
     background: var(--secondary-color);
     color: var(--link-default);
@@ -299,7 +302,6 @@ header {
     padding: 10px;
     background-color: #f9f9f9;
 }
-
 
 
 .correct-cards, .incorrect-cards {
@@ -350,3 +352,95 @@ header {
     margin-bottom: 30px; /* Add more space below the title */
     font-size: 24px; /* Slightly larger title font */
 }
+.container-review {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100vh;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.card-flip-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.card-flip {
+    perspective: 1000px;
+    margin-bottom: 20px;
+}
+
+.card-content {
+    width: 300px;
+    height: 300px;
+    position: relative;
+    transition: transform 0.6s;
+    transform-style: preserve-3d;
+    border-radius: 10px;
+    box-shadow: 0 4px 6px var(--shadow-default);
+    background: var(--background-default);
+    display: flex;
+    flex-direction: column;
+}
+
+.card-content.flip {
+    transform: rotateY(180deg);
+}
+
+.front, .back {
+    position: absolute;
+    top: 0; /* Ensure it starts from the top */
+    left: 0; /* Align it to the left */
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center; /* Keep this to center the content horizontally */
+    overflow-y: auto; /* Enable vertical scrolling if needed */
+    box-sizing: border-box; /* Include padding and borders in the width/height calculations */
+    padding: 15px; /* Adjust padding as necessary */
+    font-size: 20px;
+}
+
+.back {
+    background-color: var(--primary-color);
+    color: var(--link-default);
+    transform: rotateY(180deg);
+}
+
+.front {
+    background-color: var(--background-default);
+}
+
+.button-container-review {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    gap: 20px;
+}
+
+.card-image {
+    max-width: 100%;
+    max-height: 150px;
+    display: block;
+    margin-top: 20px;
+    object-fit: contain;
+}
+.button-review{
+    margin: 0;
+}
+
+.classifier-review {
+    display: inline-block; /* Make classifiers inline-block to flow in line */
+    margin: 0 5px; /* Adjust margins as necessary */
+    padding: 2px 5px; /* Small padding */
+    background: var(--secondary-color);
+    color: var(--link-default);
+    border-radius: 5px;
+    box-shadow: 0 2px 4px var(--shadow-default);
+}
+

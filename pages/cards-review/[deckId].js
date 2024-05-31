@@ -12,7 +12,9 @@ export default function ReviewCards() {
     const [cards, setCards] = useState([]);
     const [currentIndex, setCurrentIndex] = useState(0);
     const [loading, setLoading] = useState(true);
+    const [flip, setFlip] = useState(false);
     const [cardImage, setCardImage] = useState(null);
+    const [includeExamples, setIncludeExamples] = useState(true);
 
     useEffect(() => {
         const fetchReviewableCards = async () => {
@@ -24,6 +26,11 @@ export default function ReviewCards() {
                     fetchedCards = shuffleCards(fetchedCards);
                 }
                 setCards(fetchedCards);
+                if (fetchedCards.length > 0) {
+                    fetchCardImage(fetchedCards[currentIndex].ImageNo);
+                }
+                const storedSetting = localStorage.getItem('includeExamples') === 'Yes';
+                setIncludeExamples(storedSetting);
             } catch (error) {
                 alert('Failed to fetch cards: ' + error.message);
             } finally {
@@ -37,7 +44,7 @@ export default function ReviewCards() {
     }, [deckId]);
 
     useEffect(() => {
-        if (cards.length > 0) {
+        if (cards.length > 0 && currentIndex < cards.length) {
             fetchCardImage(cards[currentIndex].ImageNo);
         }
     }, [currentIndex, cards]);
@@ -63,7 +70,7 @@ export default function ReviewCards() {
             if (remembered) {
                 playSuccessSound();
             } else {
-                // playFailureSound();
+                playFailureSound();
             }
             await api.post(`/update-card`, {
                 CardID: cardId,
@@ -77,45 +84,63 @@ export default function ReviewCards() {
             }
         } catch (error) {
             alert('Failed to update card: ' + error.message);
+        } finally {
+            setFlip(false); // Reset flip state for the next card
         }
     };
 
-    // If the deck ID is not available yet or loading state is true, return null to avoid rendering anything
+    const handleFlip = () => {
+        setFlip(!flip);
+    };
+
     if (!deckId || loading) return null;
 
     return (
-        <div className="container">
+        <div className="container-review">
             <h1 className="title">Review Flashcards Individually</h1>
+            <p>Card {currentIndex + 1} of {cards.length}</p>
             {cards.length > 0 ? (
-                <div>
-                    <div>
-                        <p>Card {currentIndex + 1} of {cards.length}</p>
-                        <p><strong>Front:</strong> {cards[currentIndex].Front}</p>
-                        <div className="card-container">
-                            <p className="card-back"><strong>Back:</strong> {cards[currentIndex].Back}</p>
-                            {cards[currentIndex].PartOfSpeech && (<p className="classifier part-of-speech">{cards[currentIndex].PartOfSpeech}</p>)}
-                            {cards[currentIndex].Classifiers && cards[currentIndex].Classifiers.split(' ').map((classifier, index) => (
-                                <p key={index} className="classifier additional-classifier">{classifier}</p>
-                            ))}
+                <div className="card-flip-container">
+                    <div className="card-flip" onClick={handleFlip}>
+                        <div className={`card-content ${flip ? 'flip' : ''}`}>
+                            <div className="front">
+                                <p>
+                                    {cards[currentIndex].Back}
+                                    {cards[currentIndex].PartOfSpeech && (
+                                        <span className="classifier-review">{cards[currentIndex].PartOfSpeech}</span>
+                                    )}
+                                    {cards[currentIndex].Classifiers && cards[currentIndex].Classifiers.split(' ').map((classifier, index) => (
+                                        <span key={index} className="classifier-review">{classifier}</span>
+                                    ))}
+                                    {includeExamples && cards[currentIndex].Example && (
+                                        <p className="example"><strong>Example:</strong> {cards[currentIndex].Example}
+                                        </p>
+                                    )}
+                                    {cardImage && (
+                                        <img src={cardImage} alt="Card Image" className="card-image"/>
+                                    )}
+                                    {cards[currentIndex].Synonyms && (
+                                        <p className="synonyms">
+                                            <strong>Synonyms:</strong> {cards[currentIndex].Synonyms.split(',').join(', ')}
+                                        </p>
+                                    )}
+                                </p>
+                            </div>
+                            <div className="back">
+                                <p>{cards[currentIndex].Front}</p>
+                            </div>
                         </div>
-                        {cards[currentIndex].Example && (
-                            <p><strong>Example:</strong> {cards[currentIndex].Example}</p>
-                        )}
-                        {cards[currentIndex].Synonyms && (
-                            <p><strong>Synonyms:</strong> {cards[currentIndex].Synonyms}</p>
-                        )}
-                        {cardImage && (
-                            <img src={cardImage} alt="Card Image" className="card-image" />
-                        )}
                     </div>
-                    <button onClick={() => handleReview(cards[currentIndex].CardID, true)}
-                            className="button action-button">Remembered
-                    </button>
-                    <button onClick={() => handleReview(cards[currentIndex].CardID, false)}
-                            className="button utility-button">Forgot
-                    </button>
+                    <div className="button-container-review">
+                        <button onClick={() => handleReview(cards[currentIndex].CardID, true)}
+                                className="button button-review action-button">Remembered
+                        </button>
+                        <button onClick={() => handleReview(cards[currentIndex].CardID, false)}
+                                className="button button-review utility-button">Forgot
+                        </button>
+                    </div>
                 </div>
-            ) : (<NoCardsMessage />)}
+            ) : (<NoCardsMessage/>)}
         </div>
     );
 }
