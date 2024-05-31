@@ -15,6 +15,7 @@ export default function TestKnowledgeCards() {
     const [state, setState] = useState({
         cards: [],
         incorrectCards: [],
+        correctCards: [],
         currentIndex: 0,
         loading: true,
         userInput: '',
@@ -61,6 +62,10 @@ export default function TestKnowledgeCards() {
 
         if (isCorrect) {
             playSuccessSound();
+            setState(prev => ({
+                ...prev,
+                correctCards: [...prev.correctCards, card]
+            }));
         } else {
             playFailureSound();
             setState(prev => ({
@@ -93,8 +98,8 @@ export default function TestKnowledgeCards() {
             router.push({
                 pathname: '/results-page',
                 query: {
-                    totalCards: cards.length,
-                    incorrectCards: JSON.stringify(state.incorrectCards)
+                    incorrectCards: JSON.stringify(state.incorrectCards),
+                    correctCards: JSON.stringify(state.correctCards)
                 }
             });
         } else {

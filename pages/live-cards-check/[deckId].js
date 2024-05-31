@@ -18,6 +18,7 @@ export default function LiveTestKnowledgeCards() {
     const [includeExamples, setIncludeExamples] = useState(true);
     const [cardImage, setCardImage] = useState(null);
     const [incorrectCards, setIncorrectCards] = useState([]);
+    const [correctCards, setCorrectCards] = useState([]);
 
     const { playSuccessSound, playFailureSound } = useAudioManager();
 
@@ -47,6 +48,7 @@ export default function LiveTestKnowledgeCards() {
     };
     const handleCorrectAnswer = async () => {
         playSuccessSound();
+        setCorrectCards(previousCards => [...previousCards, cards[currentIndex]]);
         setShowCorrectAnswer(true);
         await updateCardStatus(true);
     };
@@ -83,8 +85,8 @@ export default function LiveTestKnowledgeCards() {
             router.push({
                 pathname: '/results-page',
                 query: {
-                    totalCards: cards.length,
-                    incorrectCards: JSON.stringify(incorrectCards)
+                    incorrectCards: JSON.stringify(incorrectCards),
+                    correctCards: JSON.stringify(correctCards)
                 }
             });
         } else {
