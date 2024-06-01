@@ -29,7 +29,7 @@ export default function ReviewCards() {
                 if (fetchedCards.length > 0) {
                     fetchCardImage(fetchedCards[currentIndex].ImageNo);
                 }
-                const storedSetting = localStorage.getItem('includeExamples') === 'Yes';
+                const storedSetting = localStorage.getItem('includeExamplesReview') === 'Yes';
                 setIncludeExamples(storedSetting);
             } catch (error) {
                 alert('Failed to fetch cards: ' + error.message);

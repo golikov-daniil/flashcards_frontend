@@ -13,7 +13,8 @@ export default function Settings() {
 
     const [selectedTheme, setSelectedTheme] = useState('');
     const [selectedSound, setSelectedSound] = useState('');
-    const [includeExamples, setIncludeExamples] = useState('');
+    const [includeExamplesCheck, setIncludeExamplesCheck] = useState('');
+    const [includeExamplesReview, setIncludeExamplesReview] = useState('');
     const [shuffle, setShuffle] = useState('');
 
     useEffect(() => {
@@ -21,13 +22,15 @@ export default function Settings() {
             const savedTheme = localStorage.getItem('theme') || 'Default';
 
             const savedSound = localStorage.getItem('sound') || 'Buzzer';
-            const savedIncludeExamples = localStorage.getItem('includeExamples') || 'No';
+            const savedIncludeExamplesReview = localStorage.getItem('includeExamplesReview') || 'No';
+            const savedIncludeExamplesCheck = localStorage.getItem('includeExamplesCheck') || 'No';
             const savedShuffle = localStorage.getItem('shuffle') || 'No';
 
             const sound = capitalize(savedSound.replaceAll('-', ' '));
             setSelectedTheme(savedTheme);
             setSelectedSound(sound);
-            setIncludeExamples(savedIncludeExamples);
+            setIncludeExamplesReview(savedIncludeExamplesReview);
+            setIncludeExamplesCheck(savedIncludeExamplesCheck);
             setShuffle(savedShuffle);
         };
 
@@ -45,7 +48,8 @@ export default function Settings() {
         document.documentElement.setAttribute('data-theme', selectedTheme.toLowerCase());
 
         localStorage.setItem('sound', selectedSound.replaceAll(' ', '-').toLowerCase());
-        localStorage.setItem('includeExamples', includeExamples);
+        localStorage.setItem('includeExamplesCheck', includeExamplesCheck);
+        localStorage.setItem('includeExamplesReview', includeExamplesReview);
         localStorage.setItem('shuffle', shuffle);
 
         alert('Settings saved successfully!');
@@ -83,8 +87,20 @@ export default function Settings() {
                     Check(Experimental)</label>
                 <select
                     id="examples"
-                    value={includeExamples}
-                    onChange={(e) => setIncludeExamples(e.target.value)}
+                    value={includeExamplesCheck}
+                    onChange={(e) => setIncludeExamplesCheck(e.target.value)}
+                    className={'select'}
+                >
+                    {exampleOptions.map((option) => (
+                        <option key={option} value={option}>{option}</option>
+                    ))}
+                </select>
+                <label className={styles.label} htmlFor="examples">Show Examples in Flashcards
+                    Review(Experimental)</label>
+                <select
+                    id="examples"
+                    value={includeExamplesReview}
+                    onChange={(e) => setIncludeExamplesReview(e.target.value)}
                     className={'select'}
                 >
                     {exampleOptions.map((option) => (

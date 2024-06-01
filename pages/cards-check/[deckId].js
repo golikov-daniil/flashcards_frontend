@@ -50,7 +50,7 @@ export default function TestKnowledgeCards() {
             }
         };
         fetchReviewableCards();
-        const includeExamples = localStorage.getItem('includeExamples') === 'Yes';
+        const includeExamples = localStorage.getItem('includeExamplesCheck') === 'Yes';
         setState(prev => ({...prev, includeExamples}));
     }, [deckId]);
 

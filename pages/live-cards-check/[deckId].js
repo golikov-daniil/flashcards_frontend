@@ -26,7 +26,7 @@ export default function LiveTestKnowledgeCards() {
         if (deckId) {
             fetchReviewableCards();
         }
-        const storedSetting = localStorage.getItem('includeExamples') === 'Yes';
+        const storedSetting = localStorage.getItem('includeExamplesCheck') === 'Yes';
         setIncludeExamples(storedSetting);
     }, [deckId]);
 
