@@ -1,14 +1,15 @@
 import React, {useEffect, useState} from 'react';
-import api from '@/api/axios';
 import {useRouter} from 'next/router';
 import useAudioManager from "@/components/AudioManager";
 import CardInteraction from "@/components/CardInteraction";
+import useCardImage from "@/components/useCardsImage";
 
 // Main Component
 export default function TestKnowledgeCards() {
     const router = useRouter();
     const {playSuccessSound, playFailureSound} = useAudioManager();
     const {incomingCards} = router.query;
+    const {cardImage, fetchCardImage} = useCardImage();
 
     const [state, setState] = useState({
         cards: [],
@@ -17,7 +18,6 @@ export default function TestKnowledgeCards() {
         currentIndex: 0,
         userInput: '',
         showCorrectAnswer: false,
-        cardImage: null,
         loading: true,
         includeExamples: true,
     });
@@ -60,21 +60,6 @@ export default function TestKnowledgeCards() {
         }
     };
 
-    const fetchCardImage = async (imageNo) => {
-        try {
-            if (imageNo) {
-                const res = await api.get(`images/${imageNo}`, {responseType: 'blob'});
-                const imageUrl = URL.createObjectURL(res.data);
-                setState(prev => ({...prev, cardImage: imageUrl}));
-            } else {
-                setState(prev => ({...prev, cardImage: null}));
-            }
-        } catch (error) {
-            alert('Failed to fetch card image: ' + error.message);
-        }
-    };
-
-
     const moveToNextCard = () => {
         const {cards, currentIndex} = state;
         const nextIndex = currentIndex + 1;
@@ -98,7 +83,7 @@ export default function TestKnowledgeCards() {
         }
     };
 
-    const {cards, currentIndex, userInput, includeExamples, showCorrectAnswer, loading, cardImage} = state;
+    const {cards, currentIndex, userInput, includeExamples, showCorrectAnswer, loading} = state;
     if (loading) { return null}
     return (
         <div className="container">

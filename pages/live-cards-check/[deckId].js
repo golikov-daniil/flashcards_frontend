@@ -1,51 +1,30 @@
-import React, { useEffect, useState } from 'react';
+import React, {useEffect, useState} from 'react';
 import api from '@/api/axios';
-import { useRouter } from 'next/router';
+import {useRouter} from 'next/router';
 import NoCardsMessage from "@/components/NoCardsMessage";
 import useAudioManager from "@/components/AudioManager";
 import CardInteraction from "@/components/CardInteraction";
-import shuffleCards from "@/utils/ShuffleCards";
+import useCards from "@/components/useCards";
+import useCardImage from "@/components/useCardsImage";
 
 export default function LiveTestKnowledgeCards() {
     const router = useRouter();
-    const { deckId } = router.query;
-
-    const [cards, setCards] = useState([]);
-    const [currentIndex, setCurrentIndex] = useState(0);
+    const {deckId} = router.query;
+    const {cards, currentIndex, setCurrentIndex, loading, setCards} = useCards(deckId, true);
+    const {cardImage, fetchCardImage} = useCardImage();
+    const {playSuccessSound, playFailureSound} = useAudioManager();
     const [userInput, setUserInput] = useState('');
-    const [loading, setLoading] = useState(false);
     const [showCorrectAnswer, setShowCorrectAnswer] = useState(false);
-    const [includeExamples, setIncludeExamples] = useState(true);
-    const [cardImage, setCardImage] = useState(null);
     const [incorrectCards, setIncorrectCards] = useState([]);
     const [correctCards, setCorrectCards] = useState([]);
+    const [includeExamples, setIncludeExamples] = useState(true);
 
-    const { playSuccessSound, playFailureSound } = useAudioManager();
 
     useEffect(() => {
-        if (deckId) {
-            fetchReviewableCards();
-        }
         const storedSetting = localStorage.getItem('includeExamplesCheck') === 'Yes';
         setIncludeExamples(storedSetting);
-    }, [deckId]);
+    }, []);
 
-    const fetchReviewableCards = async () => {
-        setLoading(true);
-        try {
-            const shuffle = localStorage.getItem('shuffle') === 'Yes';
-            const res = await api.get(`reviewable-cards/${deckId}`);
-            let fetchedCards = res.data;
-            if (shuffle) {
-                fetchedCards = shuffleCards(fetchedCards);
-            }
-            setCards(fetchedCards);
-        } catch (error) {
-            alert('Failed to fetch cards: ' + error.message);
-        } finally {
-            setLoading(false);
-        }
-    };
     const handleCorrectAnswer = async () => {
         playSuccessSound();
         setCorrectCards(previousCards => [...previousCards, cards[currentIndex]]);
@@ -57,14 +36,23 @@ export default function LiveTestKnowledgeCards() {
         playFailureSound();
         setIncorrectCards(previousCards => [...previousCards, cards[currentIndex]]);
         setShowCorrectAnswer(true);
+        // Update card status as not remembered
         await updateCardStatus(false);
     };
 
+    // Update the status of the card
     const updateCardStatus = async (remembered) => {
-        await api.post('/update-card', {
-            CardID: cards[currentIndex].CardID, Remembered: remembered
-        });
+        try {
+            await api.post('/update-card', {
+                CardID: cards[currentIndex].CardID,
+                Remembered: remembered
+            });
+        } catch (error) {
+            alert('Failed to update card status: ' + error.message);
+        }
     };
+
+    // Handle user input and compare it to the current card's back content
     const onChangeInput = (value) => {
         setUserInput(value);
         if (value.trim().toLowerCase() === cards[currentIndex]?.Back.trim().toLowerCase()) {
@@ -72,16 +60,9 @@ export default function LiveTestKnowledgeCards() {
         }
     };
 
-    const onCheckAnswer = async () => {
-        if (userInput.trim().toLowerCase() !== cards[currentIndex]?.Back.trim().toLowerCase()) {
-            handleSkip();
-        }
-    };
-
     const onNextCard = () => {
         const nextIndex = currentIndex + 1;
         if (nextIndex >= 10 || nextIndex >= cards.length) {
-            // Redirect to results page when word count is reached or no more cards are available
             router.push({
                 pathname: '/results-page',
                 query: {
@@ -97,40 +78,25 @@ export default function LiveTestKnowledgeCards() {
         }
     };
 
-    const fetchCardImage = async (imageNo) => {
-        try {
-            if (imageNo) {
-                const res = await api.get(`images/${imageNo}`, {responseType: 'blob'});
-                const imageUrl = URL.createObjectURL(res.data);
-                setCardImage(imageUrl);
-            } else {
-                setCardImage(null);
-            }
-        } catch (error) {
-            alert('Failed to fetch card image: ' + error.message);
-        }
-    };
-    // If the deck ID is not available yet or loading state is true, return null to avoid rendering anything
-    if (!deckId || loading) return null;
+    // Rendering logic
+    if (loading) return null;
+    if (!cards.length) return <NoCardsMessage/>;
+
     return (
         <div className="container">
             <h1 className="title">Live Test Your Knowledge</h1>
-            {cards.length > 0 ? (
-                <CardInteraction
-                    currentIndex={currentIndex}
-                    totalCards={cards.length}
-                    card={cards[currentIndex]}
-                    userInput={userInput}
-                    showCorrectAnswer={showCorrectAnswer}
-                    includeExamples={includeExamples}
-                    cardImage={cardImage}
-                    onChangeInput={(e) => onChangeInput(e.target.value)}
-                    onCheckAnswer={onCheckAnswer}
-                    onNextCard={onNextCard}
-                />
-            ) : (
-                <NoCardsMessage />
-            )}
+            <CardInteraction
+                currentIndex={currentIndex}
+                totalCards={cards.length}
+                card={cards[currentIndex]}
+                userInput={userInput}
+                showCorrectAnswer={showCorrectAnswer}
+                includeExamples={includeExamples}
+                cardImage={cardImage}
+                onChangeInput={(e) => onChangeInput(e.target.value)}
+                onCheckAnswer={handleSkip}
+                onNextCard={onNextCard}
+            />
         </div>
     );
 }
