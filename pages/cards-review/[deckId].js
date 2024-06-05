@@ -7,7 +7,7 @@ import shuffleCards from "@/utils/ShuffleCards";
 
 export default function ReviewCards() {
     const router = useRouter();
-    const { deckId } = router.query;
+    const { deckId, mode } = router.query;
 
     const [cards, setCards] = useState([]);
     const [currentIndex, setCurrentIndex] = useState(0);
@@ -105,29 +105,31 @@ export default function ReviewCards() {
                         <div className={`card-content ${flip ? 'flip' : ''}`}>
                             <div className="front">
                                 <p>
-                                    {cards[currentIndex].Back}
+                                    {mode === 'reverse' ? cards[currentIndex].Back : cards[currentIndex].Front}
                                     {cards[currentIndex].PartOfSpeech && (
                                         <span className="classifier-review">{cards[currentIndex].PartOfSpeech}</span>
                                     )}
                                     {cards[currentIndex].Classifiers && cards[currentIndex].Classifiers.split(' ').map((classifier, index) => (
                                         <span key={index} className="classifier-review">{classifier}</span>
                                     ))}
-                                    {includeExamples && cards[currentIndex].Example && (
-                                        <p className="example"><strong>Example:</strong> {cards[currentIndex].Example}
-                                        </p>
-                                    )}
-                                    {cardImage && (
-                                        <img src={cardImage} alt="Card Image" className="card-image"/>
-                                    )}
-                                    {cards[currentIndex].Synonyms && (
-                                        <p className="synonyms">
-                                            <strong>Synonyms:</strong> {cards[currentIndex].Synonyms.split(',').join(', ')}
-                                        </p>
-                                    )}
                                 </p>
                             </div>
                             <div className="back">
-                                <p>{cards[currentIndex].Front}</p>
+                                <p>
+                                    {mode === 'reverse' ? cards[currentIndex].Front : cards[currentIndex].Back}
+                                </p>
+                                {cards[currentIndex].Synonyms && (
+                                    <p className="synonyms">
+                                        <strong>Synonyms:</strong> {cards[currentIndex].Synonyms.split(',').join(', ')}
+                                    </p>
+                                )}
+                                {includeExamples && cards[currentIndex].Example && (
+                                    <p className="example"><strong>Example:</strong> {cards[currentIndex].Example}
+                                    </p>
+                                )}
+                                {cardImage && (
+                                    <img src={cardImage} alt="Card Image" className="card-image"/>
+                                )}
                             </div>
                         </div>
                     </div>

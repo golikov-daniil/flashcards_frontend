@@ -11,7 +11,8 @@ export default function DecksList() {
         const fetchDecks = async () => {
             try {
                 const response = await api.get('/user-decks');
-                setDecks(response.data);
+                const decksWithModes = response.data.map(deck => ({ ...deck, mode: 'original' }));
+                setDecks(decksWithModes);
             } catch (error) {
                 alert('Failed to fetch decks: ' + error.message);
             } finally {
@@ -22,7 +23,14 @@ export default function DecksList() {
         fetchDecks();
     }, []);
 
-    // If the deck ID is not available yet or loading state is true, return null to avoid rendering anything
+    const handleToggle = (deckId, mode) => {
+        setDecks(prevDecks =>
+            prevDecks.map(deck =>
+                deck.DeckID === deckId ? { ...deck, mode: mode === 'original' ? 'reverse' : 'original' } : deck
+            )
+        );
+    };
+
     if (loading) return null;
 
     return (
@@ -34,22 +42,33 @@ export default function DecksList() {
                         <li key={deck.DeckID} className="deck-item">
                             <h2 className={styles.header}>{deck.Name}</h2>
                             <p className={styles.paragraph}>{deck.Description || "No description available."}</p>
-                            {/* Buttons grouped by functionality and color-coded */}
-                            <Link className="button view-button" href={`/decks/${deck.DeckID}`}>
+                            <div className="toggle-container">
+                                <label className="switch">
+                                    <input type="checkbox" checked={deck.mode === 'reverse'}
+                                           onChange={() => handleToggle(deck.DeckID, deck.mode)}/>
+                                    <span className="slider round"></span>
+                                </label>
+                                <span className="mode-label">{deck.mode === 'original' ? 'Original' : 'Reverse'}</span>
+                            </div>
+                            <Link className="button view-button" href={`/decks/${deck.DeckID}?mode=${deck.mode}`}>
                                 View All Cards
                             </Link>
                             <div className="group-container">
-                                <Link className="button action-button" href={`/cards-review/${deck.DeckID}`}>
+                                <Link className="button action-button"
+                                      href={`/cards-review/${deck.DeckID}?mode=${deck.mode}`}>
                                     Review
                                 </Link>
-                                <Link className="button action-button" href={`/cards-check/${deck.DeckID}`}>
+                                <Link className="button action-button"
+                                      href={`/cards-check/${deck.DeckID}?mode=${deck.mode}`}>
                                     Check
                                 </Link>
-                                <Link className="button action-button" href={`/live-cards-check/${deck.DeckID}`}>
+                                <Link className="button action-button"
+                                      href={`/live-cards-check/${deck.DeckID}?mode=${deck.mode}`}>
                                     Live Check
                                 </Link>
                             </div>
-                            <Link className="button utility-button" href={`/add-flashcard/${deck.DeckID}`}>
+                            <Link className="button utility-button"
+                                  href={`/add-flashcard/${deck.DeckID}?mode=${deck.mode}`}>
                                 Add Card
                             </Link>
                         </li>
