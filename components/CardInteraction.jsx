@@ -26,7 +26,9 @@ function CardInteraction({
                 ))}
             </div>
             {includeExamples && card.Example && (
-                <p><strong>Example:</strong> {replaceWordsWithBlank(card.Example, card.OccurrenceIndices)}</p>
+                showCorrectAnswer ?
+                    <p><strong>Example:</strong> {card.Example}</p> :
+                    <p><strong>Example:</strong> {replaceWordsWithBlank(card.Example, card.OccurrenceIndices)}</p>
             )}
             {card.Synonyms && (
                 <p><strong>Synonyms:</strong> {card.Synonyms}</p>

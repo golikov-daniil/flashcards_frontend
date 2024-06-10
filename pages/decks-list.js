@@ -50,7 +50,7 @@ export default function DecksList() {
                                 </label>
                                 <span className="mode-label">{deck.mode === 'original' ? 'Original' : 'Reverse'}</span>
                             </div>
-                            <Link className="button view-button" href={`/decks/${deck.DeckID}?mode=${deck.mode}`}>
+                            <Link className="button view-button" href={`/decks/${deck.DeckID}`}>
                                 View All Cards
                             </Link>
                             <div className="group-container">

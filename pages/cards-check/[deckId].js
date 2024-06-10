@@ -12,7 +12,7 @@ export default function TestKnowledgeCards() {
     const router = useRouter();
     const {deckId} = router.query;
     const {playSuccessSound, playFailureSound} = useAudioManager();
-    const {cards, currentIndex, setCurrentIndex, loading} = useCards(deckId, false);
+    const {cards, currentIndex, setCurrentIndex, loading} = useCards(deckId, true);
     const {cardImage, fetchCardImage} = useCardImage();
 
     // State to manage the user input and whether the correct answer is shown
