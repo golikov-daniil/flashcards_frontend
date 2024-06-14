@@ -1,13 +1,13 @@
-import React, { useEffect, useState } from 'react';
+import React, {useEffect, useState} from 'react';
 import api from '@/api/axios';
-import { useRouter } from "next/router";
+import {useRouter} from "next/router";
 import NoCardsMessage from "@/components/NoCardsMessage";
 import useAudioManager from "@/components/AudioManager";
 import shuffleCards from "@/utils/ShuffleCards";
 
 export default function ReviewCards() {
     const router = useRouter();
-    const { deckId, mode } = router.query;
+    const {deckId, mode} = router.query;
 
     const [cards, setCards] = useState([]);
     const [currentIndex, setCurrentIndex] = useState(0);
@@ -15,6 +15,8 @@ export default function ReviewCards() {
     const [flip, setFlip] = useState(false);
     const [cardImage, setCardImage] = useState(null);
     const [includeExamples, setIncludeExamples] = useState(true);
+    const [correctCards, setCorrectCards] = useState([]);
+    const [incorrectCards, setIncorrectCards] = useState([]);
 
     useEffect(() => {
         const fetchReviewableCards = async () => {
@@ -52,7 +54,7 @@ export default function ReviewCards() {
     const fetchCardImage = async (imageNo) => {
         try {
             if (imageNo) {
-                const res = await api.get(`images/${imageNo}`, { responseType: 'blob' });
+                const res = await api.get(`images/${imageNo}`, {responseType: 'blob'});
                 const imageUrl = URL.createObjectURL(res.data);
                 setCardImage(imageUrl);
             } else {
@@ -63,24 +65,40 @@ export default function ReviewCards() {
         }
     };
 
-    const { playSuccessSound, playFailureSound } = useAudioManager();
+    const {playSuccessSound, playFailureSound} = useAudioManager();
 
     const handleReview = async (cardId, remembered) => {
+        const updateSound = remembered ? playSuccessSound : playFailureSound;
+        updateSound();
+
         try {
-            if (remembered) {
-                playSuccessSound();
-            } else {
-                playFailureSound();
-            }
             await api.post(`/update-card`, {
                 CardID: cardId,
                 Remembered: remembered
             });
-            if (currentIndex < cards.length - 1) {
-                setCurrentIndex(currentIndex + 1);
+
+            // Calculate the next index
+            const nextIndex = currentIndex + 1;
+            if (nextIndex >= 10 || nextIndex >= cards.length) {
+                if (remembered) {
+                    correctCards.push(cards[currentIndex]);
+                } else {
+                    incorrectCards.push(cards[currentIndex]);
+                }
+
+                router.push({
+                    pathname: '/results-page',
+                    query: {
+                        incorrectCards: JSON.stringify(incorrectCards),
+                        correctCards: JSON.stringify(correctCards)
+                    }
+                });
             } else {
-                alert('You have reviewed all cards in this deck.');
-                setCards([]);
+                // update the local state based on whether the answer was remembered or not.
+                const updateStateFunction = remembered ? setCorrectCards : setIncorrectCards;
+                updateStateFunction(prev => [...prev, cards[currentIndex]]);
+
+                setCurrentIndex(nextIndex);
             }
         } catch (error) {
             alert('Failed to update card: ' + error.message);
@@ -88,6 +106,7 @@ export default function ReviewCards() {
             setFlip(false); // Reset flip state for the next card
         }
     };
+
 
     const handleFlip = () => {
         setFlip(!flip);
@@ -99,7 +118,7 @@ export default function ReviewCards() {
         <div className="container-review">
             <h1 className="title">Review Flashcards Individually</h1>
             {cards.length > 0 ? (<>
-                    <p>Card {currentIndex + 1} of {cards.length}</p>
+                    <p>Card {currentIndex + 1} of {cards.length > 10 ? `10 (total: ${cards.length})` : cards.length}</p>
                     <div className="card-flip-container">
                         <div className="card-flip" onClick={handleFlip}>
                             <div className={`card-content ${flip ? 'flip' : ''}`}>
@@ -107,7 +126,8 @@ export default function ReviewCards() {
                                     <p>
                                         {mode === 'reverse' ? cards[currentIndex].Back : cards[currentIndex].Front}
                                         {cards[currentIndex].PartOfSpeech && (
-                                            <span className="classifier-review">{cards[currentIndex].PartOfSpeech}</span>
+                                            <span
+                                                className="classifier-review">{cards[currentIndex].PartOfSpeech}</span>
                                         )}
                                         {cards[currentIndex].Classifiers && cards[currentIndex].Classifiers.split(' ').map((classifier, index) => (
                                             <span key={index} className="classifier-review">{classifier}</span>
