@@ -49,7 +49,7 @@ export default function AddFlashcards() {
         formData.append('Example', flashcardData.example.trim());
         formData.append('Synonyms', flashcardData.synonyms.trim());
         formData.append('Classifiers', flashcardData.classifiers.trim());
-        formData.append('PartOfSpeech', flashcardData.partOfSpeech.trim());
+        formData.append('PartOfSpeech', flashcardData.partOfSpeech);
         formData.append('image', flashcardData.image);
 
         try {
@@ -113,14 +113,25 @@ export default function AddFlashcards() {
                     placeholder="Classifiers"
                     className={`${styles.inputField} inputField`}
                 />
-                <input
-                    type="text"
+                <select
                     name="partOfSpeech"
                     value={flashcardData.partOfSpeech}
                     onChange={handleInputChange}
-                    placeholder="Part of Speech"
                     className={`${styles.inputField} inputField`}
-                />
+                    required
+                >
+                    <option value="">Select Part of Speech</option>
+                    <option value="noun">Noun</option>
+                    <option value="verb">Verb</option>
+                    <option value="phrasal verb">Phrasal verb</option>
+                    <option value="adjective">Adjective</option>
+                    <option value="adverb">Adverb</option>
+                    <option value="exclamation">Exclamation</option>
+                    <option value="idiom">Idiom</option>
+                    <option value="abbreviation">Abbreviation</option>
+                    <option value="phrase">Phrase</option>
+                </select>
+
                 <input
                     type="file"
                     name="image"
