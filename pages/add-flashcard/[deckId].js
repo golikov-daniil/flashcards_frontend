@@ -42,31 +42,30 @@ export default function AddFlashcards() {
 
     const addFlashcard = async (event) => {
         event.preventDefault();
-        // Guard against missing deckId
-        const deck = Array.isArray(deckId) ? deckId[0] : deckId;
+
+        const deck = Array.isArray(router.query.deckId) ? router.query.deckId[0] : router.query.deckId;
         const deckNum = Number(deck);
         if (!Number.isInteger(deckNum)) {
             alert("Missing or invalid deckId");
             return;
         }
 
-        // Build JSON payload - only include optional fields if set
-        const payload = {
-            DeckID: deckNum,
-            Front: flashcardData.front.trim(),
-            Back: flashcardData.back.trim(),
-        };
-        if (flashcardData.example.trim()) payload.Example = flashcardData.example.trim();
-        if (flashcardData.synonyms.trim()) payload.Synonyms = flashcardData.synonyms.trim();
-        if (flashcardData.classifiers.trim()) payload.Classifiers = flashcardData.classifiers.trim();
-        if (flashcardData.partOfSpeech) payload.PartOfSpeech = flashcardData.partOfSpeech;
+        const fd = new FormData();
+        fd.append("DeckID", String(deckNum));
+        fd.append("Front", flashcardData.front.trim());
+        fd.append("Back", flashcardData.back.trim());
+        if (flashcardData.example.trim()) fd.append("Example", flashcardData.example.trim());
+        if (flashcardData.synonyms.trim()) fd.append("Synonyms", flashcardData.synonyms.trim());
+        if (flashcardData.classifiers.trim()) fd.append("Classifiers", flashcardData.classifiers.trim());
+        if (flashcardData.partOfSpeech) fd.append("PartOfSpeech", flashcardData.partOfSpeech);
+        if (flashcardData.image) fd.append("image", flashcardData.image);
 
         try {
-            await api.post("/flashcards", payload); // axios will set application/json
+            await api.post("/flashcards", fd); // no Content-Type header here
             alert("Flashcard added successfully");
             router.reload();
-        } catch (error) {
-            const msg = error?.response?.data ?? error.message;
+        } catch (err) {
+            const msg = err?.response?.data ?? err.message;
             alert("Error adding flashcard: " + msg);
         }
     };
