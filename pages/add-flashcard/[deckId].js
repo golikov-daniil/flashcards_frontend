@@ -42,27 +42,32 @@ export default function AddFlashcards() {
 
     const addFlashcard = async (event) => {
         event.preventDefault();
-        const formData = new FormData();
-        formData.append('DeckID', parseInt(deckId, 10));
-        formData.append('Front', flashcardData.front.trim());
-        formData.append('Back', flashcardData.back.trim());
-        formData.append('Example', flashcardData.example.trim());
-        formData.append('Synonyms', flashcardData.synonyms.trim());
-        formData.append('Classifiers', flashcardData.classifiers.trim());
-        formData.append('PartOfSpeech', flashcardData.partOfSpeech);
-        formData.append('image', flashcardData.image);
+        // Guard against missing deckId
+        const deck = Array.isArray(deckId) ? deckId[0] : deckId;
+        const deckNum = Number(deck);
+        if (!Number.isInteger(deckNum)) {
+            alert("Missing or invalid deckId");
+            return;
+        }
+
+        // Build JSON payload - only include optional fields if set
+        const payload = {
+            DeckID: deckNum,
+            Front: flashcardData.front.trim(),
+            Back: flashcardData.back.trim(),
+        };
+        if (flashcardData.example.trim()) payload.Example = flashcardData.example.trim();
+        if (flashcardData.synonyms.trim()) payload.Synonyms = flashcardData.synonyms.trim();
+        if (flashcardData.classifiers.trim()) payload.Classifiers = flashcardData.classifiers.trim();
+        if (flashcardData.partOfSpeech) payload.PartOfSpeech = flashcardData.partOfSpeech;
 
         try {
-            const res = await api.post('/flashcards', formData, {
-                headers: {
-                    'Content-Type': 'multipart/form-data'
-                }
-            });
-            alert('Flashcard added successfully');
-            //reload the page
+            await api.post("/flashcards", payload); // axios will set application/json
+            alert("Flashcard added successfully");
             router.reload();
         } catch (error) {
-            alert('Error adding flashcard: ' + error.response.data);
+            const msg = error?.response?.data ?? error.message;
+            alert("Error adding flashcard: " + msg);
         }
     };
 
