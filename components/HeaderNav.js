@@ -43,6 +43,7 @@ function HeaderNav() {
                     {isAuthenticated ? (
                         <>
                             <li><Link href="/decks-list"> Home </Link></li>
+                            <li><Link href="/lookup"> Lookup </Link></li>
                             <li><Link href="/settings"> Settings </Link></li>
                             <li><a href="/logout" onClick={handleLogout} className={styles.linkStyle}>Logout</a></li>
                             <p className={styles.userIdDisplay}>Hello, {userId}</p>

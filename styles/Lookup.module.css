@@ -1,0 +1,102 @@
+.form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.input {
+    max-width: 420px;
+}
+
+.actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+/* Language settings section */
+.languageSection {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+}
+
+.languageRow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.languageLabel {
+    font-weight: 500;
+}
+
+.languageCheckboxes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+}
+
+.status {
+    font-style: italic;
+}
+
+.error {
+    color: #c0392b;
+    font-weight: bold;
+}
+
+.resultBox {
+    border: 1px solid #ccc;
+    padding: 1rem;
+    border-radius: 6px;
+    background: #fafafa;
+    max-width: 640px;
+}
+
+.resultTitle {
+    margin: 0 0 0.25rem;
+}
+
+.partOfSpeech {
+    margin: 0 0 0.75rem;
+    font-style: italic;
+    color: #555;
+}
+
+.image {
+    max-width: 240px;
+    height: auto;
+    margin: 0.5rem 0;
+    border-radius: 4px;
+}
+
+.extra {
+    margin-top: 1rem;
+}
+
+.extra ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.extra li {
+    margin-bottom: 0.25rem;
+}
+
+.inlineActions {
+    margin-top: 0.75rem;
+}
+
+.translationList, .cognatesList {
+    list-style: disc;
+    margin: 0.25rem 0 0.5rem 1.25rem;
+    padding: 0;
+}
+
+.translationLang {
+    font-weight: 600;
+}

@@ -1,0 +1,132 @@
+import React, {useState} from 'react';
+import api from '@/api/axios';
+import WordDetails from '@/components/WordDetails';
+import styles from '@/styles/Lookup.module.css';
+import {useAuth} from '@/components/AuthContext';
+import {useRouter} from 'next/router';
+import {LANGUAGES, WORD_LANGUAGE_CODE} from '@/utils/languages';
+
+// Lookup page: allows user to input a word and fetch details from backend
+export default function LookupPage() {
+    const [word, setWord] = useState('');
+    const [result, setResult] = useState(null);
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState(null);
+    const [queriedWord, setQueriedWord] = useState('');
+    const [responseLanguage, setResponseLanguage] = useState(WORD_LANGUAGE_CODE);
+    const [translationLanguages, setTranslationLanguages] = useState([]);
+    const {isAuthenticated} = useAuth();
+    const router = useRouter();
+
+    const canSearch = word.trim().length > 0 && !loading;
+
+    const handleTranslationToggle = (code) => {
+        setTranslationLanguages((prev) =>
+            prev.includes(code) ? prev.filter((c) => c !== code) : [...prev, code]
+        );
+    };
+
+    const handleLookup = async (e) => {
+        e.preventDefault();
+        if (!canSearch) return;
+        setLoading(true);
+        setError(null);
+        setResult(null);
+        setQueriedWord(word.trim());
+        try {
+            const params = {
+                responseLanguage,
+                ...(translationLanguages.length > 0 && {
+                    translationLanguages: translationLanguages.join(','),
+                }),
+            };
+
+            const response = await api.get(`/lookup/${encodeURIComponent(word.trim())}`, {
+                params,
+            });
+            setResult(response.data); // store raw data; WordDetails will interpret
+        } catch (err) {
+            if (err.response) {
+                if (err.response.status === 404) {
+                    setError('Word not found');
+                } else {
+                    setError(err.response.data?.message || `Request failed (${err.response.status})`);
+                }
+            } else {
+                setError(err.message || 'Unknown error');
+            }
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleClear = () => {
+        setWord('');
+        setResult(null);
+        setError(null);
+        setQueriedWord('');
+        setResponseLanguage(WORD_LANGUAGE_CODE);
+        setTranslationLanguages([]);
+    };
+
+    // Redirect if not authenticated
+    if (typeof window !== 'undefined' && !isAuthenticated) {
+        router.push('/login');
+        return null;
+    }
+
+    return (
+        <div className="container">
+            <h1 className="title">Word Lookup</h1>
+            <form onSubmit={handleLookup} className={styles.form}>
+                <input
+                    type="text"
+                    value={word}
+                    onChange={(e) => setWord(e.target.value)}
+                    placeholder="Enter a word"
+                    className={`inputField ${styles.input}`}
+                />
+                <div className={styles.languageSection}>
+                    <div className={styles.languageRow}>
+                        <span className={styles.languageLabel}>Response language:</span>
+                        <select
+                            value={responseLanguage}
+                            onChange={(e) => setResponseLanguage(e.target.value)}
+                        >
+                            <option value={WORD_LANGUAGE_CODE}>Language of the word</option>
+                            {LANGUAGES.map((lang) => (
+                                <option key={lang.code} value={lang.code}>
+                                    {lang.label}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+                    <div className={styles.languageRow}>
+                        <span className={styles.languageLabel}>Translate into:</span>
+                        <div className={styles.languageCheckboxes}>
+                            {LANGUAGES.map((lang) => (
+                                <label key={lang.code}>
+                                    <input
+                                        type="checkbox"
+                                        checked={translationLanguages.includes(lang.code)}
+                                        onChange={() => handleTranslationToggle(lang.code)}
+                                    />
+                                    {lang.label}
+                                </label>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+                <div className={styles.actions}>
+                    <button type="submit" className="button view-button" disabled={!canSearch}>Lookup</button>
+                    <button type="button" className="button utility-button" onClick={handleClear}
+                            disabled={!word && !result && !error}>Clear
+                    </button>
+                </div>
+            </form>
+            {loading && <p className={styles.status}>Searching...</p>}
+            {!loading && error && <p className={styles.error}>{error}</p>}
+            {!loading && result && <WordDetails word={queriedWord} data={result}/>}
+        </div>
+    );
+}
