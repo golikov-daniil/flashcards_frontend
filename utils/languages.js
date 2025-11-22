@@ -10,5 +10,6 @@ export const LANGUAGES = [
     {code: 'es', label: 'Spanish'},
     {code: 'fr', label: 'French'},
     {code: 'de', label: 'German'},
+    {code: 'ua', label: 'Ukrainian'},
 ];
 
