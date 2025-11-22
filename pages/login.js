@@ -1,7 +1,8 @@
 import {useState} from 'react';
-import {useAuth} from "../components/AuthContext";
+import {useAuth} from "@/components/AuthContext";
 import {useRouter} from "next/router";
-import styles from "@/styles/login.module.css";  // Updated from next/client to next/router for correctness
+import styles from "@/styles/login.module.css";
+import api from "@/api/axios";  // Updated from next/client to next/router for correctness
 
 export default function Login() {
     const [username, setUsername] = useState('');
@@ -11,16 +12,18 @@ export default function Login() {
 
     const handleSubmit = async (event) => {
         event.preventDefault();
-        // Here you would typically make an API request to your backend
-        const response = await fetch('http://localhost:3000/login', {
-            method: 'POST', headers: {
-                'Content-Type': 'application/json',
-            }, body: JSON.stringify({username, password}),
-        });
-        const data = await response.json();
-        localStorage.setItem('token', data.token);  // Save the token in localStorage
-        setIsAuthenticated(true);            // Update authentication status in context
-        router.push('/');  // Redirect to home page after login
+        try {
+            const {data} = await api.post('login', {
+                username,
+                password,
+            });
+
+            localStorage.setItem('token', data.token); // Save the token in localStorage
+            setIsAuthenticated(true);                  // Update authentication status in context
+            router.push('/');                          // Redirect to home page after login
+        } catch (error) {
+            console.error('Login failed:', error);
+        }
     };
 
     return (<div className="container">
