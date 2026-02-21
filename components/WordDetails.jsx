@@ -21,6 +21,7 @@ export default function WordDetails({word, data}) {
     const synonyms = data?.Synonyms;
     const partOfSpeech = data?.PartOfSpeech;
     const classifiers = data?.Classifiers;
+    const translations = data?.Translations;
     const isError = typeof front === 'string' && front.startsWith('Error:');
 
     const computedBack = useMemo(() => {
@@ -89,6 +90,17 @@ export default function WordDetails({word, data}) {
         safeAppend('Classifiers', classifiers);
         safeAppend('PartOfSpeech', partOfSpeech);
 
+        if (translations && typeof translations === 'object') {
+            const entries = Object.entries(translations).filter(([, v]) => {
+                if (v == null) return false;
+                const s = (typeof v === 'string' ? v : String(v)).trim();
+                return s.length > 0;
+            });
+            if (entries.length > 0) {
+                fd.append('Translations', JSON.stringify(Object.fromEntries(entries)));
+            }
+        }
+
         setAdding(true);
         setAddResult(null);
         try {
@@ -106,7 +118,7 @@ export default function WordDetails({word, data}) {
 
     // Track fields we've explicitly handled to avoid showing them again in "Additional Data"
     const consumedKeys = new Set([
-        'Front', 'Back', 'Metadata', 'Example', 'OccurrenceIndices', 'Synonyms', 'PartOfSpeech', 'Classifiers',
+        'Front', 'Back', 'Metadata', 'Example', 'OccurrenceIndices', 'Synonyms', 'PartOfSpeech', 'Classifiers', 'Translations',
     ]);
     const extraEntries = Object.entries(data).filter(([k]) => !consumedKeys.has(k));
 
@@ -135,6 +147,18 @@ export default function WordDetails({word, data}) {
                                 {partOfSpeech ? `Part of speech: ${partOfSpeech}` : ''}
                                 {partOfSpeech && classifiers ? ' | ' : ''}
                                 {classifiers ? `Classifiers: ${classifiers}` : ''}
+                            </p>
+                        </div>
+                    )}
+
+                    {translations && typeof translations === 'object' && Object.keys(translations).length > 0 && (
+                        <div>
+                            <strong>Translations:</strong>
+                            <p>
+                                {Object.entries(translations)
+                                    .filter(([, v]) => v != null && String(v).trim().length > 0)
+                                    .map(([k, v]) => `${k}: ${String(v).trim()}`)
+                                    .join(' | ')}
                             </p>
                         </div>
                     )}
