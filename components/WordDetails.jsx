@@ -1,20 +1,108 @@
-import React from 'react';
+import React, {useCallback, useMemo, useState} from 'react';
 import styles from '@/styles/Lookup.module.css';
+import api from '@/api/axios';
 
 // Displays lookup data returned in flashcard storage shape
 export default function WordDetails({word, data}) {
-    if (!data) return null;
+    const [pickerOpen, setPickerOpen] = useState(false);
+    const [decks, setDecks] = useState([]);
+    const [decksLoading, setDecksLoading] = useState(false);
+    const [decksError, setDecksError] = useState(null);
+    const [selectedDeckId, setSelectedDeckId] = useState('');
+    const [adding, setAdding] = useState(false);
+    const [addResult, setAddResult] = useState(null); // { type: 'success' | 'error', message: string }
 
     // Backend schema uses capitalized flashcard-aligned keys
-    const front = data.Front;
-    const back = data.Back;
-    const metadata = data.Metadata;
-    const example = data.Example;
-    const occurrenceIndices = data.OccurrenceIndices;
-    const synonyms = data.Synonyms;
-    const partOfSpeech = data.PartOfSpeech;
-    const classifiers = data.Classifiers;
+    const front = data?.Front;
+    const back = data?.Back;
+    const metadata = data?.Metadata;
+    const example = data?.Example;
+    const occurrenceIndices = data?.OccurrenceIndices;
+    const synonyms = data?.Synonyms;
+    const partOfSpeech = data?.PartOfSpeech;
+    const classifiers = data?.Classifiers;
     const isError = typeof front === 'string' && front.startsWith('Error:');
+
+    const computedBack = useMemo(() => {
+        const b = (typeof back === 'string' ? back : String(back ?? '')).trim();
+        if (b) return b;
+        return (typeof word === 'string' ? word : String(word ?? '')).trim();
+    }, [back, word]);
+
+    const computedFront = useMemo(() => {
+        return (typeof front === 'string' ? front : String(front ?? '')).trim();
+    }, [front]);
+
+    const fetchDecks = useCallback(async () => {
+        setDecksLoading(true);
+        setDecksError(null);
+        try {
+            const response = await api.get('/user-decks');
+            const list = Array.isArray(response.data) ? response.data : [];
+            setDecks(list);
+            if (!selectedDeckId && list.length > 0 && list[0]?.DeckID != null) {
+                setSelectedDeckId(String(list[0].DeckID));
+            }
+        } catch (err) {
+            const msg = err?.response?.data?.message ?? err?.response?.data ?? err?.message ?? 'Failed to load decks';
+            setDecksError(String(msg));
+        } finally {
+            setDecksLoading(false);
+        }
+    }, [selectedDeckId]);
+
+    const handleOpenPicker = async () => {
+        if (isError) return;
+        setAddResult(null);
+        setPickerOpen((v) => !v);
+        if (!pickerOpen && decks.length === 0 && !decksLoading && !decksError) {
+            await fetchDecks();
+        }
+    };
+
+    const handleAddToDeck = async () => {
+        if (isError) return;
+
+        const deckNum = Number(selectedDeckId);
+        if (!Number.isInteger(deckNum)) {
+            setAddResult({type: 'error', message: 'Pick a deck first'});
+            return;
+        }
+
+        if (!computedFront || !computedBack) {
+            setAddResult({type: 'error', message: 'Missing card front/back from lookup result'});
+            return;
+        }
+
+        const fd = new FormData();
+        fd.append('DeckID', String(deckNum));
+        fd.append('Front', computedFront);
+        fd.append('Back', computedBack);
+
+        const safeAppend = (key, value) => {
+            const v = (typeof value === 'string' ? value : String(value ?? '')).trim();
+            if (v) fd.append(key, v);
+        };
+
+        safeAppend('Example', example);
+        safeAppend('Synonyms', synonyms);
+        safeAppend('Classifiers', classifiers);
+        safeAppend('PartOfSpeech', partOfSpeech);
+
+        setAdding(true);
+        setAddResult(null);
+        try {
+            await api.post('/flashcards', fd);
+            setAddResult({type: 'success', message: 'Added to deck'});
+        } catch (err) {
+            const msg = err?.response?.data?.message ?? err?.response?.data ?? err?.message ?? 'Failed to add flashcard';
+            setAddResult({type: 'error', message: String(msg)});
+        } finally {
+            setAdding(false);
+        }
+    };
+
+    if (!data) return null;
 
     // Track fields we've explicitly handled to avoid showing them again in "Additional Data"
     const consumedKeys = new Set([
@@ -95,7 +183,74 @@ export default function WordDetails({word, data}) {
             )}
 
             <div className={styles.inlineActions}>
-                <button className="button action-button" disabled>+ Add to Deck (Coming Soon)</button>
+                <button
+                    type="button"
+                    className="button action-button"
+                    onClick={handleOpenPicker}
+                    disabled={isError}
+                >
+                    + Add to Deck
+                </button>
+
+                {pickerOpen && !isError && (
+                    <div className={styles.deckPicker}>
+                        <div className={styles.deckPickerRow}>
+                            <select
+                                className={`inputField ${styles.deckSelect}`}
+                                value={selectedDeckId}
+                                onChange={(e) => setSelectedDeckId(e.target.value)}
+                                disabled={decksLoading || adding || decks.length === 0}
+                            >
+                                {decks.length === 0 ? (
+                                    <option value="">{decksLoading ? 'Loading decks...' : 'No decks found'}</option>
+                                ) : (
+                                    decks.map((d) => (
+                                        <option key={d.DeckID} value={String(d.DeckID)}>
+                                            {d.Name ?? `Deck ${d.DeckID}`}
+                                        </option>
+                                    ))
+                                )}
+                            </select>
+
+                            <button
+                                type="button"
+                                className="button view-button"
+                                onClick={handleAddToDeck}
+                                disabled={adding || decksLoading || decks.length === 0}
+                            >
+                                {adding ? 'Adding...' : 'Add'}
+                            </button>
+
+                            <button
+                                type="button"
+                                className="button utility-button"
+                                onClick={() => setPickerOpen(false)}
+                                disabled={adding}
+                            >
+                                Cancel
+                            </button>
+                        </div>
+
+                        {decksError && <div className={styles.deckPickerError}>{decksError}</div>}
+                        {addResult?.type === 'error' && (
+                            <div className={styles.deckPickerError}>{addResult.message}</div>
+                        )}
+                        {addResult?.type === 'success' && (
+                            <div className={styles.deckPickerSuccess}>{addResult.message}</div>
+                        )}
+
+                        {decks.length === 0 && !decksLoading && (
+                            <button
+                                type="button"
+                                className="button utility-button"
+                                onClick={fetchDecks}
+                                disabled={decksLoading}
+                            >
+                                Refresh decks
+                            </button>
+                        )}
+                    </div>
+                )}
             </div>
         </div>
     );

@@ -91,6 +91,34 @@
     margin-top: 0.75rem;
 }
 
+.deckPicker {
+    margin-top: 0.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.deckPickerRow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.deckSelect {
+    max-width: 320px;
+}
+
+.deckPickerError {
+    color: #c0392b;
+    font-weight: 600;
+}
+
+.deckPickerSuccess {
+    color: #1e8449;
+    font-weight: 600;
+}
+
 .translationList, .cognatesList {
     list-style: disc;
     margin: 0.25rem 0 0.5rem 1.25rem;
