@@ -1,72 +1,84 @@
 import React from 'react';
 import styles from '@/styles/Lookup.module.css';
 
-// Displays word lookup data: meaning, etymology, translation (array), cognates
+// Displays lookup data returned in flashcard storage shape
 export default function WordDetails({word, data}) {
     if (!data) return null;
 
-    // Extract backend fields (exact schema)
-    const meaning = data.meaning;
-    const etymology = data.etymology;
-    const translation = data.translation || []; // expected to be an array
-    const cognates = data.cognates || [];
-
-    // Normalize translations into array of objects { label, value }
-    const translations = Array.isArray(translation)
-        ? translation.map((t, idx) => {
-            if (t && typeof t === 'object') {
-                const lang = t.language || t.lang || `Language ${idx + 1}`;
-                const val = t.text || t.value || String(t);
-                return {label: lang, value: val};
-            }
-            return {label: `Language ${idx + 1}`, value: String(t)};
-        })
-        : [];
+    // Backend schema uses capitalized flashcard-aligned keys
+    const front = data.Front;
+    const back = data.Back;
+    const metadata = data.Metadata;
+    const example = data.Example;
+    const occurrenceIndices = data.OccurrenceIndices;
+    const synonyms = data.Synonyms;
+    const partOfSpeech = data.PartOfSpeech;
+    const classifiers = data.Classifiers;
+    const isError = typeof front === 'string' && front.startsWith('Error:');
 
     // Track fields we've explicitly handled to avoid showing them again in "Additional Data"
-    const consumedKeys = new Set(['meaning', 'etymology', 'translation', 'cognates']);
+    const consumedKeys = new Set([
+        'Front', 'Back', 'Metadata', 'Example', 'OccurrenceIndices', 'Synonyms', 'PartOfSpeech', 'Classifiers',
+    ]);
     const extraEntries = Object.entries(data).filter(([k]) => !consumedKeys.has(k));
 
     return (
         <div className={styles.resultBox}>
-            <h2 className={styles.resultTitle}>{word}</h2>
+            <h2 className={styles.resultTitle}>{back || word}</h2>
 
-            {meaning && (
+            {isError ? (
                 <div>
-                    <strong>Meaning:</strong>
-                    <p>{meaning}</p>
+                    <strong>Error:</strong>
+                    <p>{front}</p>
                 </div>
-            )}
+            ) : (
+                <>
+                    {front && (
+                        <div>
+                            <strong>Front (meaning/definition):</strong>
+                            <p>{front}</p>
+                        </div>
+                    )}
 
-            {etymology && (
-                <div>
-                    <strong>Etymology:</strong>
-                    <p>{etymology}</p>
-                </div>
-            )}
+                    {(partOfSpeech || classifiers) && (
+                        <div>
+                            <strong>Grammar:</strong>
+                            <p>
+                                {partOfSpeech ? `Part of speech: ${partOfSpeech}` : ''}
+                                {partOfSpeech && classifiers ? ' | ' : ''}
+                                {classifiers ? `Classifiers: ${classifiers}` : ''}
+                            </p>
+                        </div>
+                    )}
 
-            {translations.length > 0 && (
-                <div>
-                    <strong>Translations:</strong>
-                    <ul className={styles.translationList}>
-                        {translations.map((t, i) => (
-                            <li key={i}>
-                                <span className={styles.translationLang}>{t.label}:</span> {t.value}
-                            </li>
-                        ))}
-                    </ul>
-                </div>
-            )}
+                    {example && (
+                        <div>
+                            <strong>Example:</strong>
+                            <p>{example}</p>
+                        </div>
+                    )}
 
-            {cognates.length > 0 && (
-                <div>
-                    <strong>Cognates:</strong>
-                    <ul className={styles.cognatesList}>
-                        {cognates.map((c, i) => (
-                            <li key={i}>{typeof c === 'string' ? c : JSON.stringify(c)}</li>
-                        ))}
-                    </ul>
-                </div>
+                    {occurrenceIndices && (
+                        <div>
+                            <strong>Occurrence Indices:</strong>
+                            <p>{occurrenceIndices}</p>
+                        </div>
+                    )}
+
+                    {synonyms && (
+                        <div>
+                            <strong>Synonyms:</strong>
+                            <p>{synonyms}</p>
+                        </div>
+                    )}
+
+                    {metadata && String(metadata).trim() && (
+                        <div>
+                            <strong>Metadata:</strong>
+                            <p>{String(metadata)}</p>
+                        </div>
+                    )}
+                </>
             )}
 
             {extraEntries.length > 0 && (
