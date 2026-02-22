@@ -36,6 +36,14 @@ const DeckCards = () => {
         });
     };
 
+    const formatTranslations = (translations) => {
+        if (!translations || typeof translations !== 'object') return 'None';
+        const entries = Object.entries(translations)
+            .filter(([k, v]) => k && v != null && String(v).trim().length > 0);
+        if (entries.length === 0) return 'None';
+        return entries.map(([k, v]) => `${k}: ${String(v).trim()}`).join(' | ');
+    };
+
     // Organize cards by stage
     const stages = { 1: [], 2: [], 3: [], 4: [], 5: [], 6: [] };
     cards.forEach(card => {
@@ -83,6 +91,7 @@ const DeckCards = () => {
                                 <>
                                     <th className="th">Synonyms</th>
                                     <th className="th">Classifiers</th>
+                                    <th className="th">Translations</th>
                                 </>
                             )}
                         </tr>
@@ -99,6 +108,7 @@ const DeckCards = () => {
                                     <>
                                         <td className="td">{card.Synonyms || "None"}</td>
                                         <td className="td">{card.Classifiers || "None"}</td>
+                                        <td className="td">{formatTranslations(card.Translations)}</td>
                                     </>
                                 )}
                             </tr>
