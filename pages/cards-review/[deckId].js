@@ -18,6 +18,38 @@ export default function ReviewCards() {
     const [correctCards, setCorrectCards] = useState([]);
     const [incorrectCards, setIncorrectCards] = useState([]);
 
+    const formatTranslations = (translations) => {
+        if (!translations) return '';
+
+        if (typeof translations === 'string') {
+            const trimmed = translations.trim();
+            if (!trimmed) return '';
+
+            try {
+                const parsed = JSON.parse(trimmed);
+                if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+                    return Object.entries(parsed)
+                        .filter(([, value]) => value != null && String(value).trim().length > 0)
+                        .map(([language, value]) => `${language}: ${String(value).trim()}`)
+                        .join(' | ');
+                }
+            } catch {
+                // Keep plain text value when it's not JSON
+            }
+
+            return trimmed;
+        }
+
+        if (typeof translations === 'object' && !Array.isArray(translations)) {
+            return Object.entries(translations)
+                .filter(([, value]) => value != null && String(value).trim().length > 0)
+                .map(([language, value]) => `${language}: ${String(value).trim()}`)
+                .join(' | ');
+        }
+
+        return '';
+    };
+
     useEffect(() => {
         const fetchReviewableCards = async () => {
             try {
@@ -114,6 +146,9 @@ export default function ReviewCards() {
 
     if (!deckId || loading) return null;
 
+    const currentCard = cards[currentIndex];
+    const translationText = formatTranslations(currentCard?.Translations ?? currentCard?.Translation);
+
     return (
         <div className="container-review">
             <h1 className="title">Review Flashcards Individually</h1>
@@ -138,6 +173,11 @@ export default function ReviewCards() {
                                     <p>
                                         {mode === 'reverse' ? cards[currentIndex].Front : cards[currentIndex].Back}
                                     </p>
+                                    {translationText && (
+                                        <p className="translation">
+                                            <strong>Translations:</strong> {translationText}
+                                        </p>
+                                    )}
                                     {cards[currentIndex].Synonyms && (
                                         <p className="synonyms">
                                             <strong>Synonyms:</strong> {cards[currentIndex].Synonyms.split(',').join(', ')}
