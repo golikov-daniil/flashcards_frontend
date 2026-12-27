@@ -98,7 +98,7 @@ const DeckCards = () => {
                         </thead>
                         <tbody>
                         {stages[selectedStage].map(card => (
-                            <tr key={card.CardID}>
+                            <tr key={`${card.DeckID}:${card.Back}`}>
                                 <td className="td">{card.Front}</td>
                                 <td className="td">{card.Back}</td>
                                 <td className="td">{formatDateTime(card.LastReviewed)}</td>

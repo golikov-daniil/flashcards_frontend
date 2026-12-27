@@ -1,6 +1,8 @@
 import React, {useCallback, useMemo, useState} from 'react';
 import styles from '@/styles/Lookup.module.css';
 import api from '@/api/axios';
+import {getDeckSummaries} from '@/api/decks';
+import formatCardCount from '@/utils/formatCardCount';
 
 // Displays lookup data returned in flashcard storage shape
 export default function WordDetails({word, data}) {
@@ -38,7 +40,7 @@ export default function WordDetails({word, data}) {
         setDecksLoading(true);
         setDecksError(null);
         try {
-            const response = await api.get('/user-decks');
+            const response = await getDeckSummaries();
             const list = Array.isArray(response.data) ? response.data : [];
             setDecks(list);
             if (!selectedDeckId && list.length > 0 && list[0]?.DeckID != null) {
@@ -105,6 +107,9 @@ export default function WordDetails({word, data}) {
         setAddResult(null);
         try {
             await api.post('/flashcards', fd);
+            setDecks(previous => previous.map(deck =>
+                deck.DeckID === deckNum ? {...deck, CardCount: deck.CardCount + 1} : deck
+            ));
             setAddResult({type: 'success', message: 'Added to deck'});
         } catch (err) {
             const msg = err?.response?.data?.message ?? err?.response?.data ?? err?.message ?? 'Failed to add flashcard';
@@ -230,7 +235,7 @@ export default function WordDetails({word, data}) {
                                 ) : (
                                     decks.map((d) => (
                                         <option key={d.DeckID} value={String(d.DeckID)}>
-                                            {d.Name ?? `Deck ${d.DeckID}`}
+                                            {d.Name ?? `Deck ${d.DeckID}`} ({formatCardCount(d.CardCount)})
                                         </option>
                                     ))
                                 )}

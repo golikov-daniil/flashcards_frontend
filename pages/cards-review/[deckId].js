@@ -1,5 +1,6 @@
 import React, {useEffect, useState} from 'react';
 import api from '@/api/axios';
+import {submitReview} from '@/api/reviews';
 import {useRouter} from "next/router";
 import NoCardsMessage from "@/components/NoCardsMessage";
 import useAudioManager from "@/components/AudioManager";
@@ -99,23 +100,21 @@ export default function ReviewCards() {
 
     const {playSuccessSound, playFailureSound} = useAudioManager();
 
-    const handleReview = async (cardId, remembered) => {
+    const currentCard = cards[currentIndex];
+    const handleReview = async (remembered) => {
         const updateSound = remembered ? playSuccessSound : playFailureSound;
         updateSound();
 
         try {
-            await api.post(`/update-card`, {
-                CardID: cardId,
-                Remembered: remembered
-            });
+            await submitReview(currentCard, remembered);
 
             // Calculate the next index
             const nextIndex = currentIndex + 1;
             if (nextIndex >= 10 || nextIndex >= cards.length) {
                 if (remembered) {
-                    correctCards.push(cards[currentIndex]);
+                    correctCards.push(currentCard);
                 } else {
-                    incorrectCards.push(cards[currentIndex]);
+                    incorrectCards.push(currentCard);
                 }
 
                 router.push({
@@ -128,7 +127,7 @@ export default function ReviewCards() {
             } else {
                 // update the local state based on whether the answer was remembered or not.
                 const updateStateFunction = remembered ? setCorrectCards : setIncorrectCards;
-                updateStateFunction(prev => [...prev, cards[currentIndex]]);
+                updateStateFunction(prev => [...prev, currentCard]);
 
                 setCurrentIndex(nextIndex);
             }
@@ -146,7 +145,6 @@ export default function ReviewCards() {
 
     if (!deckId || loading) return null;
 
-    const currentCard = cards[currentIndex];
     const translationText = formatTranslations(currentCard?.Translations ?? currentCard?.Translation);
 
     return (
@@ -194,10 +192,10 @@ export default function ReviewCards() {
                             </div>
                         </div>
                         <div className="button-container-review">
-                            <button onClick={() => handleReview(cards[currentIndex].CardID, true)}
+                            <button onClick={() => handleReview(true)}
                                     className="button button-review action-button">Remembered
                             </button>
-                            <button onClick={() => handleReview(cards[currentIndex].CardID, false)}
+                            <button onClick={() => handleReview(false)}
                                     className="button button-review utility-button">Forgot
                             </button>
                         </div>

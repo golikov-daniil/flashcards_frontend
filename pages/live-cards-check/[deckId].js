@@ -1,5 +1,5 @@
 import React, {useEffect, useState} from 'react';
-import api from '@/api/axios';
+import {submitReview} from '@/api/reviews';
 import {useRouter} from 'next/router';
 import NoCardsMessage from "@/components/NoCardsMessage";
 import useAudioManager from "@/components/AudioManager";
@@ -43,10 +43,7 @@ export default function LiveTestKnowledgeCards() {
     // Update the status of the card
     const updateCardStatus = async (remembered) => {
         try {
-            await api.post('/update-card', {
-                CardID: cards[currentIndex].CardID,
-                Remembered: remembered
-            });
+            await submitReview(cards[currentIndex], remembered);
         } catch (error) {
             alert('Failed to update card status: ' + error.message);
         }

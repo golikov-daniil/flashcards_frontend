@@ -1,5 +1,5 @@
 import React, {useEffect, useState} from 'react';
-import api from '@/api/axios';
+import {submitReview} from '@/api/reviews';
 import {useRouter} from 'next/router';
 import NoCardsMessage from "@/components/NoCardsMessage";
 import useAudioManager from "@/components/AudioManager";
@@ -39,7 +39,7 @@ export default function TestKnowledgeCards() {
             playFailureSound();
             setIncorrectCards(previousCards => [...previousCards, cards[currentIndex]]);
         }
-        await api.post(`/update-card`, {CardID: card.CardID, Remembered: isCorrect});
+        await submitReview(card, isCorrect);
     };
     const moveToNextCard = () => {
         const nextIndex = currentIndex + 1;
