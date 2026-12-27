@@ -5,6 +5,7 @@ import {useRouter} from "next/router";
 import NoCardsMessage from "@/components/NoCardsMessage";
 import useAudioManager from "@/components/AudioManager";
 import shuffleCards from "@/utils/ShuffleCards";
+import formatTranslations from "@/utils/formatTranslations";
 
 export default function ReviewCards() {
     const router = useRouter();
@@ -18,38 +19,6 @@ export default function ReviewCards() {
     const [includeExamples, setIncludeExamples] = useState(true);
     const [correctCards, setCorrectCards] = useState([]);
     const [incorrectCards, setIncorrectCards] = useState([]);
-
-    const formatTranslations = (translations) => {
-        if (!translations) return '';
-
-        if (typeof translations === 'string') {
-            const trimmed = translations.trim();
-            if (!trimmed) return '';
-
-            try {
-                const parsed = JSON.parse(trimmed);
-                if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-                    return Object.entries(parsed)
-                        .filter(([, value]) => value != null && String(value).trim().length > 0)
-                        .map(([language, value]) => `${language}: ${String(value).trim()}`)
-                        .join(' | ');
-                }
-            } catch {
-                // Keep plain text value when it's not JSON
-            }
-
-            return trimmed;
-        }
-
-        if (typeof translations === 'object' && !Array.isArray(translations)) {
-            return Object.entries(translations)
-                .filter(([, value]) => value != null && String(value).trim().length > 0)
-                .map(([language, value]) => `${language}: ${String(value).trim()}`)
-                .join(' | ');
-        }
-
-        return '';
-    };
 
     useEffect(() => {
         const fetchReviewableCards = async () => {
@@ -145,7 +114,7 @@ export default function ReviewCards() {
 
     if (!deckId || loading) return null;
 
-    const translationText = formatTranslations(currentCard?.Translations ?? currentCard?.Translation);
+    const translationText = formatTranslations(currentCard?.Translations);
 
     return (
         <div className="container-review">
