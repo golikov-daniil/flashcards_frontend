@@ -37,3 +37,6 @@ next-env.d.ts
 
 # IDE
 /.idea
+
+# Python deployment scripts
+__pycache__/

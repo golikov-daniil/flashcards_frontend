@@ -1,0 +1,16 @@
+services:
+  frontend:
+    image: ${FRONTEND_IMAGE:?Set FRONTEND_IMAGE when deploying}
+    restart: unless-stopped
+    networks:
+      - flashcard
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+networks:
+  flashcard:
+    external: true
+    name: flashcard_default
