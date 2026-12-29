@@ -1,0 +1,79 @@
+.stageFilters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    max-width: 100%;
+}
+
+.stageFilters :global(.button) {
+    margin: 0;
+}
+
+.tableWrap {
+    overflow-x: auto;
+    max-width: 100%;
+    border-radius: 8px;
+}
+
+.table {
+    min-width: 780px;
+}
+
+.actionHeader, .actionCell {
+    position: sticky;
+    right: 0;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.actionHeader {
+    z-index: 2;
+    background: var(--utility-color);
+}
+
+.actionCell {
+    z-index: 1;
+    background: var(--background-default);
+    box-shadow: -3px 0 6px var(--shadow-default);
+}
+
+.deleteButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 40px;
+    margin: 0;
+    padding: 8px 12px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.2;
+    background-color: #ad3e45;
+}
+
+.deleteButton:hover {
+    background-color: #8f3037;
+}
+
+.deleteButton:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.error {
+    color: #a61b1b;
+}
+
+.scrollHint {
+    display: none;
+    color: var(--text-default);
+    font-size: 14px;
+}
+
+@media (max-width: 800px) {
+    .scrollHint {
+        display: block;
+    }
+}

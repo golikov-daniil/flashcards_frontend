@@ -1,11 +1,15 @@
 import { useRouter } from 'next/router';
 import React, { useEffect, useState } from 'react';
 import api from '../../api/axios';
+import {deleteCard} from '@/api/cards';
+import styles from '@/styles/DeckCards.module.css';
 
 const DeckCards = () => {
     const router = useRouter();
     const { deckId } = router.query;
     const [cards, setCards] = useState([]);
+    const [deletingBack, setDeletingBack] = useState(null);
+    const [deleteError, setDeleteError] = useState('');
     const [selectedStage, setSelectedStage] = useState(1); // Default to stage 1
     const [isFullMode, setIsFullMode] = useState(false); // Track whether it's full mode or not
 
@@ -23,6 +27,22 @@ const DeckCards = () => {
             fetchCards();
         }
     }, [deckId]);
+
+    const handleDelete = async (card) => {
+        if (deletingBack !== null || !window.confirm(`Delete "${card.Back}" and its image? This cannot be undone.`)) return;
+        setDeletingBack(card.Back);
+        setDeleteError('');
+        try {
+            await deleteCard(card);
+            setCards(previous => previous.filter(item => item.Back !== card.Back));
+        } catch (error) {
+            setDeleteError(error.response?.status === 409
+                ? 'This card changed. Refresh the page and try again.'
+                : 'Could not delete this card. Please try again.');
+        } finally {
+            setDeletingBack(null);
+        }
+    };
 
     const formatDateTime = (unixTimestamp) => {
         const date = new Date(unixTimestamp * 1000);
@@ -62,7 +82,7 @@ const DeckCards = () => {
             </button>
 
             {/* Stage selection buttons */}
-            <div className="button-group">
+            <div className={`button-group ${styles.stageFilters}`}>
                 {Object.keys(stages).map(stage => (
                     <button
                         key={stage}
@@ -79,7 +99,10 @@ const DeckCards = () => {
                 <div key={selectedStage}>
                     <h2 className="title">Stage {selectedStage} Cards
                         ({stages[selectedStage].length})</h2>
-                    <table className="table">
+                    {deleteError && <p className={styles.error} role="alert">{deleteError}</p>}
+                    <p className={styles.scrollHint}>Scroll sideways to see more card details.</p>
+                    <div className={styles.tableWrap}>
+                    <table className={`table ${styles.table}`}>
                         <thead>
                         <tr className="tr">
                             <th className="th">Front</th>
@@ -94,6 +117,7 @@ const DeckCards = () => {
                                     <th className="th">Translations</th>
                                 </>
                             )}
+                            <th className={`th ${styles.actionHeader}`} scope="col">Action</th>
                         </tr>
                         </thead>
                         <tbody>
@@ -111,10 +135,22 @@ const DeckCards = () => {
                                         <td className="td">{formatTranslations(card.Translations)}</td>
                                     </>
                                 )}
+                                <td className={`td ${styles.actionCell}`}>
+                                    <button className={`button ${styles.deleteButton}`} type="button"
+                                            aria-label={`Delete card: ${card.Back}`}
+                                            disabled={deletingBack !== null} onClick={() => handleDelete(card)}>
+                                        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                                             stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                            <path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m5 4v6m4-6v6" />
+                                        </svg>
+                                        {deletingBack === card.Back ? 'Deleting…' : 'Delete'}
+                                    </button>
+                                </td>
                             </tr>
                         ))}
                         </tbody>
                     </table>
+                    </div>
                 </div>
             ) : (
                 <p>No cards found for Stage {selectedStage}</p>

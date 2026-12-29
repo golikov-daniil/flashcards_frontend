@@ -2,6 +2,8 @@
 
 A Next.js interface for the vocabulary flashcard app. It uses the Flashcard Backend API for authentication, decks, cards and reviews.
 
+The View All Cards screen can delete an individual card and its image after confirmation.
+
 The frontend runs on the same EC2 instance as the API. Docker Compose runs the frontend container, and Caddy serves it over HTTPS. The public API address is supplied through `NEXT_PUBLIC_API_BASE_URL` when the frontend image is built.
 
 The frontend deployment script and Compose file live in `deploy/`. The GitHub Actions workflow sends those files from the same commit as the image to EC2. Terraform and the shared Caddy configuration live in the separate [flashcard-infra](https://github.com/golikov-daniil/flashcard-infra) repository.
