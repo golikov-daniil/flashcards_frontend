@@ -144,11 +144,11 @@ export default function DecksList() {
                                 </Link>
                             </div>
                             <div className={styles.deckActions}>
-                                <Link className="button utility-button"
+                                <Link className="button action-button"
                                       href={`/add-flashcard/${deck.DeckID}?mode=${deck.mode}`}>
                                     Add Card
                                 </Link>
-                                <button className="button action-button" type="button" disabled={deleting !== null}
+                                <button className={`button ${styles.deleteButton}`} type="button" disabled={deleting !== null}
                                         onClick={() => handleDelete(deck)}>
                                     {deleting === deck.DeckID ? 'Deleting…' : 'Delete Deck'}
                                 </button>

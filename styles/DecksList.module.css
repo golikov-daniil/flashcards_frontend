@@ -85,6 +85,19 @@
     margin-right: 0;
 }
 
+.deckActions button {
+    font-family: inherit;
+    font-weight: inherit;
+}
+
+.deleteButton {
+    background-color: #ad3e45;
+}
+
+.deleteButton:hover {
+    background-color: #8f3037;
+}
+
 .dialogActions button:disabled, .deckActions button:disabled {
     opacity: 0.6;
     cursor: not-allowed;
