@@ -1,5 +1,5 @@
 import React, {useState, useEffect} from 'react';
-import {getDeckSummaries} from '@/api/decks';
+import {getDeckSummaries, createDeck, deleteDeck} from '@/api/decks';
 import formatCardCount from '@/utils/formatCardCount';
 import Link from 'next/link';
 import styles from '@/styles/DecksList.module.css';
@@ -7,6 +7,11 @@ import styles from '@/styles/DecksList.module.css';
 export default function DecksList() {
     const [decks, setDecks] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [name, setName] = useState('');
+    const [description, setDescription] = useState('');
+    const [saving, setSaving] = useState(false);
+    const [deleting, setDeleting] = useState(null);
+    const [error, setError] = useState('');
 
     useEffect(() => {
         const fetchDecks = async () => {
@@ -24,6 +29,37 @@ export default function DecksList() {
         fetchDecks();
     }, []);
 
+    const handleCreate = async (event) => {
+        event.preventDefault();
+        if (!name.trim() || saving) return;
+        setSaving(true);
+        setError('');
+        try {
+            const response = await createDeck(name.trim(), description);
+            setDecks(previous => [...previous, {...response.data, mode: 'original'}]);
+            setName('');
+            setDescription('');
+        } catch (error) {
+            setError('Could not create the deck. Please try again.');
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    const handleDelete = async (deck) => {
+        if (deleting !== null || !window.confirm(`Delete "${deck.Name}" and all its cards and images? This cannot be undone.`)) return;
+        setDeleting(deck.DeckID);
+        setError('');
+        try {
+            await deleteDeck(deck.DeckID);
+            setDecks(previous => previous.filter(item => item.DeckID !== deck.DeckID));
+        } catch (error) {
+            setError('Could not delete the deck. Please try again.');
+        } finally {
+            setDeleting(null);
+        }
+    };
+
     const handleToggle = (deckId, mode) => {
         setDecks(prevDecks =>
             prevDecks.map(deck =>
@@ -37,6 +73,18 @@ export default function DecksList() {
     return (
         <div className="container">
             <h1 className="title">My Decks</h1>
+            <form className={styles.createForm} onSubmit={handleCreate}>
+                <label>Deck name
+                    <input value={name} onChange={event => setName(event.target.value)} required />
+                </label>
+                <label>Description (optional)
+                    <input value={description} onChange={event => setDescription(event.target.value)} />
+                </label>
+                <button className="button action-button" disabled={saving || !name.trim()} type="submit">
+                    {saving ? 'Creating…' : 'Create Deck'}
+                </button>
+            </form>
+            {error && <p role="alert">{error}</p>}
             <ul className="deck-list">
                 {decks.length > 0 ? (
                     decks.map((deck) => (
@@ -75,6 +123,10 @@ export default function DecksList() {
                                   href={`/add-flashcard/${deck.DeckID}?mode=${deck.mode}`}>
                                 Add Card
                             </Link>
+                            <button className={styles.deleteButton} type="button" disabled={deleting !== null}
+                                    onClick={() => handleDelete(deck)}>
+                                {deleting === deck.DeckID ? 'Deleting…' : 'Delete Deck'}
+                            </button>
                         </li>
                     ))
                 ) : (

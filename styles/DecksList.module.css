@@ -19,3 +19,29 @@
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
 }
+
+.createForm {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 1rem;
+}
+.createForm label {
+    display: grid;
+    gap: 0.35rem;
+}
+.createForm input {
+    padding: 0.6rem;
+    max-width: 100%;
+}
+.deleteButton {
+    display: block;
+    margin-top: 1rem;
+    padding: 0.5rem 0;
+    border: 0;
+    background: transparent;
+    color: #a61b1b;
+    cursor: pointer;
+    text-decoration: underline;
+}
+.deleteButton:disabled { opacity: 0.6; cursor: wait; }
