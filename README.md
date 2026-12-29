@@ -2,6 +2,8 @@
 
 A Next.js interface for the vocabulary flashcard app. It uses the Flashcard Backend API for authentication, decks, cards and reviews.
 
+Create an account from the login page, then log in with your exact username and password. Registration requires a username, email, and password.
+
 The View All Cards screen can delete an individual card and its image after confirmation.
 
 The frontend runs on the same EC2 instance as the API. Docker Compose runs the frontend container, and Caddy serves it over HTTPS. The public API address is supplied through `NEXT_PUBLIC_API_BASE_URL` when the frontend image is built.

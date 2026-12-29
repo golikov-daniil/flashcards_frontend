@@ -1,4 +1,5 @@
 import {useState} from 'react';
+import Link from 'next/link';
 import {useAuth} from "@/components/AuthContext";
 import {useRouter} from "next/router";
 import styles from "@/styles/login.module.css";
@@ -28,6 +29,8 @@ export default function Login() {
 
     return (<div className="container">
         <h1 className="title">Login</h1>
+        <div className={styles.authContent}>
+        {router.query.registered === '1' && <p className={styles.success} role="status">Account created. Please log in.</p>}
         <form onSubmit={handleSubmit} className="form">
             <div className={styles.formContainer}>
                 <input
@@ -47,5 +50,7 @@ export default function Login() {
             </div>
             <button type="submit" className="button view-button">Login</button>
         </form>
+        <p className={styles.switchPage}>Need an account? <Link href="/register">Create an account</Link></p>
+        </div>
     </div>);
 }

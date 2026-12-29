@@ -1,12 +1,49 @@
+.authContent {
+    width: 100%;
+    max-width: 320px;
+    margin: 0 auto;
+}
+
 .formContainer {
     display: flex;
     flex-direction: column;
-    align-items: start;
-    width: 100%; /* Adjust width as necessary */
-    max-width: 400px; /* Keeps form from stretching too wide on larger screens */
+    align-items: flex-start;
+    width: 100%;
+    max-width: 400px;
 }
 
-.inputField {
-    margin-bottom: 20px; /* Adds space between each input field */
-    width: 100%; /* Ensures input takes full width of the form container */
+.formContainer input {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 320px;
+}
+
+.success {
+    box-sizing: border-box;
+    max-width: 320px;
+    margin: 0 0 20px;
+    padding: 12px 16px;
+    border-left: 4px solid var(--primary-color);
+    border-radius: 5px;
+    background: var(--deck-item-background);
+    color: var(--text-default);
+}
+
+.error {
+    margin: 10px 0 20px;
+    color: #a61b1b;
+}
+
+.switchPage {
+    color: var(--text-default);
+    margin-top: 24px;
+}
+
+.switchPage a {
+    color: var(--primary-color);
+    font-weight: 600;
+}
+
+.switchPage a:hover {
+    color: var(--primary-hover);
 }
