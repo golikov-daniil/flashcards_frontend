@@ -1,5 +1,5 @@
 import React, {useState} from 'react';
-import api from '@/api/axios';
+import {lookupWord} from '@/api/lookup';
 import WordDetails from '@/components/WordDetails';
 import styles from '@/styles/Lookup.module.css';
 import {useAuth} from '@/components/AuthContext';
@@ -9,6 +9,7 @@ import {LANGUAGES, WORD_LANGUAGE_CODE} from '@/utils/languages';
 // Lookup page: allows user to input a word and fetch details from backend
 export default function LookupPage() {
     const [word, setWord] = useState('');
+    const [context, setContext] = useState('');
     const [result, setResult] = useState(null);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
@@ -34,16 +35,7 @@ export default function LookupPage() {
         setResult(null);
         setQueriedWord(word.trim());
         try {
-            const params = {
-                responseLanguage,
-                ...(translationLanguages.length > 0 && {
-                    translationLanguages: translationLanguages.join(','),
-                }),
-            };
-
-            const response = await api.get(`/lookup/${encodeURIComponent(word.trim())}`, {
-                params,
-            });
+            const response = await lookupWord({word, context, responseLanguage, translationLanguages});
             setResult(response.data); // store raw data; WordDetails will interpret
         } catch (err) {
             const dto = err?.response?.data;
@@ -67,6 +59,7 @@ export default function LookupPage() {
 
     const handleClear = () => {
         setWord('');
+        setContext('');
         setResult(null);
         setError(null);
         setQueriedWord('');
@@ -89,6 +82,15 @@ export default function LookupPage() {
                     value={word}
                     onChange={(e) => setWord(e.target.value)}
                     placeholder="Enter a word"
+                    className={`inputField ${styles.input}`}
+                />
+                <label htmlFor="lookup-context" className={styles.languageLabel}>Context sentence (optional):</label>
+                <textarea
+                    id="lookup-context"
+                    value={context}
+                    onChange={(e) => setContext(e.target.value)}
+                    placeholder="Enter a sentence using the word"
+                    rows={3}
                     className={`inputField ${styles.input}`}
                 />
                 <div className={styles.languageSection}>
@@ -125,7 +127,7 @@ export default function LookupPage() {
                 <div className={styles.actions}>
                     <button type="submit" className="button view-button" disabled={!canSearch}>Lookup</button>
                     <button type="button" className="button utility-button" onClick={handleClear}
-                            disabled={!word && !result && !error}>Clear
+                            disabled={!word && !context && !result && !error}>Clear
                     </button>
                 </div>
             </form>
