@@ -1,15 +1,17 @@
-import React, {useState, useEffect} from 'react';
+import React, {useState, useEffect, useRef} from 'react';
 import {getDeckSummaries, createDeck, deleteDeck} from '@/api/decks';
 import formatCardCount from '@/utils/formatCardCount';
 import Link from 'next/link';
 import styles from '@/styles/DecksList.module.css';
 
 export default function DecksList() {
+    const createDialog = useRef(null);
     const [decks, setDecks] = useState([]);
     const [loading, setLoading] = useState(true);
     const [name, setName] = useState('');
     const [description, setDescription] = useState('');
     const [saving, setSaving] = useState(false);
+    const [dialogOpen, setDialogOpen] = useState(false);
     const [deleting, setDeleting] = useState(null);
     const [error, setError] = useState('');
 
@@ -39,6 +41,7 @@ export default function DecksList() {
             setDecks(previous => [...previous, {...response.data, mode: 'original'}]);
             setName('');
             setDescription('');
+            createDialog.current.close();
         } catch (error) {
             setError('Could not create the deck. Please try again.');
         } finally {
@@ -73,22 +76,43 @@ export default function DecksList() {
     return (
         <div className="container">
             <h1 className="title">My Decks</h1>
-            <form className={styles.createForm} onSubmit={handleCreate}>
-                <label>Deck name
-                    <input value={name} onChange={event => setName(event.target.value)} required />
-                </label>
-                <label>Description (optional)
-                    <input value={description} onChange={event => setDescription(event.target.value)} />
-                </label>
-                <button className="button action-button" disabled={saving || !name.trim()} type="submit">
-                    {saving ? 'Creating…' : 'Create Deck'}
+            <div className={styles.toolbar}>
+                <button className="button action-button" type="button" onClick={() => {
+                    setError('');
+                    createDialog.current.showModal();
+                    setDialogOpen(true);
+                }}>
+                    Create Deck
                 </button>
-            </form>
-            {error && <p role="alert">{error}</p>}
+            </div>
+            <dialog ref={createDialog} className={styles.dialog} aria-labelledby="create-deck-title"
+                    onCancel={event => { if (saving) event.preventDefault(); }}
+                    onClose={() => { setDialogOpen(false); setName(''); setDescription(''); setError(''); }}>
+                <form className={styles.createForm} onSubmit={handleCreate}>
+                    <h2 id="create-deck-title">Create Deck</h2>
+                    <label htmlFor="deck-name">Deck name</label>
+                    <input className="inputField" id="deck-name" value={name}
+                           onChange={event => setName(event.target.value)} required autoFocus />
+                    <label htmlFor="deck-description">Description (optional)</label>
+                    <input className="inputField" id="deck-description" value={description}
+                           onChange={event => setDescription(event.target.value)} />
+                    {error && <p className={styles.error} role="alert">{error}</p>}
+                    <div className={styles.dialogActions}>
+                        <button className="button action-button" disabled={saving || !name.trim()} type="submit">
+                            {saving ? 'Creating…' : 'Create Deck'}
+                        </button>
+                        <button className="button utility-button" type="button" disabled={saving}
+                                onClick={() => createDialog.current.close()}>
+                            Cancel
+                        </button>
+                    </div>
+                </form>
+            </dialog>
+            {error && !dialogOpen && <p role="alert">{error}</p>}
             <ul className="deck-list">
                 {decks.length > 0 ? (
                     decks.map((deck) => (
-                        <li key={deck.DeckID} className="deck-item">
+                        <li key={deck.DeckID} className={`deck-item ${styles.deckItem}`}>
                             <h2 className={styles.header}>
                                 {deck.Name}
                                 <span className={styles.cardCount}>{formatCardCount(deck.CardCount)}</span>
@@ -105,7 +129,7 @@ export default function DecksList() {
                             <Link className="button view-button" href={`/decks/${deck.DeckID}`}>
                                 View All Cards
                             </Link>
-                            <div className="group-container">
+                            <div className={`group-container ${styles.reviewActions}`}>
                                 <Link className="button action-button"
                                       href={`/cards-review/${deck.DeckID}?mode=${deck.mode}`}>
                                     Review
@@ -119,14 +143,16 @@ export default function DecksList() {
                                     Live Check
                                 </Link>
                             </div>
-                            <Link className="button utility-button"
-                                  href={`/add-flashcard/${deck.DeckID}?mode=${deck.mode}`}>
-                                Add Card
-                            </Link>
-                            <button className={styles.deleteButton} type="button" disabled={deleting !== null}
-                                    onClick={() => handleDelete(deck)}>
-                                {deleting === deck.DeckID ? 'Deleting…' : 'Delete Deck'}
-                            </button>
+                            <div className={styles.deckActions}>
+                                <Link className="button utility-button"
+                                      href={`/add-flashcard/${deck.DeckID}?mode=${deck.mode}`}>
+                                    Add Card
+                                </Link>
+                                <button className="button action-button" type="button" disabled={deleting !== null}
+                                        onClick={() => handleDelete(deck)}>
+                                    {deleting === deck.DeckID ? 'Deleting…' : 'Delete Deck'}
+                                </button>
+                            </div>
                         </li>
                     ))
                 ) : (

@@ -20,28 +20,82 @@
     white-space: nowrap;
 }
 
+.toolbar {
+    margin: 0 0 24px;
+    text-align: center;
+}
+
+.toolbar button {
+    margin-right: 0;
+}
+
+.dialog {
+    box-sizing: border-box;
+    width: min(440px, calc(100% - 32px));
+    max-height: calc(100% - 32px);
+    padding: 28px;
+    border: 0;
+    border-radius: 8px;
+    color: var(--text-default);
+    background: var(--background-default);
+    box-shadow: 0 6px 20px var(--shadow-hover);
+}
+
+.dialog::backdrop {
+    background: rgba(0, 0, 0, 0.5);
+}
+
 .createForm {
     display: flex;
-    flex-wrap: wrap;
-    align-items: end;
-    gap: 1rem;
+    flex-direction: column;
+    align-items: stretch;
 }
+
+.createForm h2 {
+    margin: 0 0 24px;
+    color: var(--text-default);
+}
+
 .createForm label {
-    display: grid;
-    gap: 0.35rem;
+    font-weight: 500;
 }
+
 .createForm input {
-    padding: 0.6rem;
-    max-width: 100%;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none;
+    margin: 8px 0 20px;
 }
-.deleteButton {
-    display: block;
-    margin-top: 1rem;
-    padding: 0.5rem 0;
-    border: 0;
-    background: transparent;
+
+.dialogActions, .deckActions, .reviewActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.reviewActions {
+    gap: 10px;
+}
+
+.reviewActions :global(.button) {
+    margin: 0;
+}
+
+.dialogActions button, .deckActions :global(.button) {
+    margin-right: 0;
+}
+
+.dialogActions button:disabled, .deckActions button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.error {
+    margin: 0 0 20px;
     color: #a61b1b;
-    cursor: pointer;
-    text-decoration: underline;
 }
-.deleteButton:disabled { opacity: 0.6; cursor: wait; }
+
+.deckItem {
+    min-width: min(385px, 100%);
+}
