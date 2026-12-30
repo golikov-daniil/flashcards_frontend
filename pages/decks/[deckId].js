@@ -112,6 +112,7 @@ const DeckCards = () => {
                             <th className="th">Part of Speech</th>
                             {isFullMode && (
                                 <>
+                                    <th className="th">Etymology</th>
                                     <th className="th">Synonyms</th>
                                     <th className="th">Classifiers</th>
                                     <th className="th">Translations</th>
@@ -130,6 +131,7 @@ const DeckCards = () => {
                                 <td className="td">{card.PartOfSpeech || "Unknown"}</td>
                                 {isFullMode && (
                                     <>
+                                        <td className="td">{card.Etymology || "None"}</td>
                                         <td className="td">{card.Synonyms || "None"}</td>
                                         <td className="td">{card.Classifiers || "None"}</td>
                                         <td className="td">{formatTranslations(card.Translations)}</td>

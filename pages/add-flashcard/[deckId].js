@@ -13,6 +13,7 @@ export default function AddFlashcards() {
         back: '',
         example: '',
         synonyms: '',
+        etymology: '',
         classifiers: '',
         partOfSpeech: '',
     });
@@ -56,6 +57,7 @@ export default function AddFlashcards() {
         fd.append("Back", flashcardData.back.trim());
         if (flashcardData.example.trim()) fd.append("Example", flashcardData.example.trim());
         if (flashcardData.synonyms.trim()) fd.append("Synonyms", flashcardData.synonyms.trim());
+        if (flashcardData.etymology.trim()) fd.append("Etymology", flashcardData.etymology.trim());
         if (flashcardData.classifiers.trim()) fd.append("Classifiers", flashcardData.classifiers.trim());
         if (flashcardData.partOfSpeech) fd.append("PartOfSpeech", flashcardData.partOfSpeech);
         if (flashcardData.image) fd.append("image", flashcardData.image);
@@ -107,6 +109,15 @@ export default function AddFlashcards() {
                     value={flashcardData.synonyms}
                     onChange={handleInputChange}
                     placeholder="Synonyms"
+                    className={`${styles.inputField} inputField`}
+                />
+                <input
+                    type="text"
+                    name="etymology"
+                    value={flashcardData.etymology}
+                    onChange={handleInputChange}
+                    placeholder="Etymology (optional)"
+                    aria-label="Etymology (optional)"
                     className={`${styles.inputField} inputField`}
                 />
                 <input

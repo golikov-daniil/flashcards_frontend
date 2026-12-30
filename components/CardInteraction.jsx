@@ -47,6 +47,7 @@ function CardInteraction({
             {showCorrectAnswer ? (
                 <>
                     <p><strong>Correct Answer:</strong> {card.Back}</p>
+                    {card.Etymology && <p><strong>Etymology:</strong> {card.Etymology}</p>}
                     <button onClick={onNextCard} className="button view-button">Next Card</button>
                 </>
             ) : (

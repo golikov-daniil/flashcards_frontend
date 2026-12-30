@@ -145,6 +145,9 @@ export default function ReviewCards() {
                                             <strong>Translations:</strong> {translationText}
                                         </p>
                                     )}
+                                    {cards[currentIndex].Etymology && (
+                                        <p><strong>Etymology:</strong> {cards[currentIndex].Etymology}</p>
+                                    )}
                                     {cards[currentIndex].Synonyms && (
                                         <p className="synonyms">
                                             <strong>Synonyms:</strong> {cards[currentIndex].Synonyms.split(',').join(', ')}

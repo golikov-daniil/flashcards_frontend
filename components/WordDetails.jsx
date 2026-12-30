@@ -1,6 +1,7 @@
 import React, {useCallback, useMemo, useState} from 'react';
 import styles from '@/styles/Lookup.module.css';
 import api from '@/api/axios';
+import {lookupCardForm} from '@/api/lookupCard';
 import {getDeckSummaries} from '@/api/decks';
 import formatCardCount from '@/utils/formatCardCount';
 
@@ -21,6 +22,7 @@ export default function WordDetails({word, data}) {
     const example = data?.Example;
     const occurrenceIndices = data?.OccurrenceIndices;
     const synonyms = data?.Synonyms;
+    const etymology = data?.Etymology;
     const partOfSpeech = data?.PartOfSpeech;
     const classifiers = data?.Classifiers;
     const translations = data?.Translations;
@@ -77,31 +79,8 @@ export default function WordDetails({word, data}) {
             return;
         }
 
-        const fd = new FormData();
-        fd.append('DeckID', String(deckNum));
-        fd.append('Front', computedFront);
-        fd.append('Back', computedBack);
-
-        const safeAppend = (key, value) => {
-            const v = (typeof value === 'string' ? value : String(value ?? '')).trim();
-            if (v) fd.append(key, v);
-        };
-
-        safeAppend('Example', example);
-        safeAppend('Synonyms', synonyms);
-        safeAppend('Classifiers', classifiers);
-        safeAppend('PartOfSpeech', partOfSpeech);
-
-        if (translations && typeof translations === 'object') {
-            const entries = Object.entries(translations).filter(([, v]) => {
-                if (v == null) return false;
-                const s = (typeof v === 'string' ? v : String(v)).trim();
-                return s.length > 0;
-            });
-            if (entries.length > 0) {
-                fd.append('Translations', JSON.stringify(Object.fromEntries(entries)));
-            }
-        }
+        const fd = lookupCardForm({deckId: deckNum, front: computedFront, back: computedBack,
+            example, synonyms, etymology, classifiers, partOfSpeech, translations});
 
         setAdding(true);
         setAddResult(null);
@@ -123,7 +102,7 @@ export default function WordDetails({word, data}) {
 
     // Track fields we've explicitly handled to avoid showing them again in "Additional Data"
     const consumedKeys = new Set([
-        'Front', 'Back', 'Metadata', 'Example', 'OccurrenceIndices', 'Synonyms', 'PartOfSpeech', 'Classifiers', 'Translations',
+        'Front', 'Back', 'Metadata', 'Example', 'OccurrenceIndices', 'Synonyms', 'Etymology', 'PartOfSpeech', 'Classifiers', 'Translations',
     ]);
     const extraEntries = Object.entries(data).filter(([k]) => !consumedKeys.has(k));
 
@@ -186,6 +165,13 @@ export default function WordDetails({word, data}) {
                         <div>
                             <strong>Synonyms:</strong>
                             <p>{synonyms}</p>
+                        </div>
+                    )}
+
+                    {etymology && (
+                        <div>
+                            <strong>Etymology:</strong>
+                            <p>{etymology}</p>
                         </div>
                     )}
 
