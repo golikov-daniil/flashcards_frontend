@@ -4,9 +4,10 @@ import api from '@/api/axios';
 import {lookupCardForm} from '@/api/lookupCard';
 import {getDeckSummaries} from '@/api/decks';
 import formatCardCount from '@/utils/formatCardCount';
+import {lookupAssessment} from '@/utils/lookupAssessment';
 
 // Displays lookup data returned in flashcard storage shape
-export default function WordDetails({word, data}) {
+export default function WordDetails({word, data, onSuggestion}) {
     const [pickerOpen, setPickerOpen] = useState(false);
     const [decks, setDecks] = useState([]);
     const [decksLoading, setDecksLoading] = useState(false);
@@ -27,6 +28,8 @@ export default function WordDetails({word, data}) {
     const classifiers = data?.Classifiers;
     const translations = data?.Translations;
     const isError = typeof front === 'string' && front.startsWith('Error:');
+    const assessment = lookupAssessment(data);
+    const cannotAdd = isError || assessment.isMisspelling || !front || !String(front).trim();
 
     const computedBack = useMemo(() => {
         const b = (typeof back === 'string' ? back : String(back ?? '')).trim();
@@ -57,7 +60,7 @@ export default function WordDetails({word, data}) {
     }, [selectedDeckId]);
 
     const handleOpenPicker = async () => {
-        if (isError) return;
+        if (cannotAdd) return;
         setAddResult(null);
         setPickerOpen((v) => !v);
         if (!pickerOpen && decks.length === 0 && !decksLoading && !decksError) {
@@ -66,7 +69,7 @@ export default function WordDetails({word, data}) {
     };
 
     const handleAddToDeck = async () => {
-        if (isError) return;
+        if (cannotAdd) return;
 
         const deckNum = Number(selectedDeckId);
         if (!Number.isInteger(deckNum)) {
@@ -102,13 +105,31 @@ export default function WordDetails({word, data}) {
 
     // Track fields we've explicitly handled to avoid showing them again in "Additional Data"
     const consumedKeys = new Set([
-        'Front', 'Back', 'Metadata', 'Example', 'OccurrenceIndices', 'Synonyms', 'Etymology', 'PartOfSpeech', 'Classifiers', 'Translations',
+        'Front', 'Back', 'Metadata', 'Example', 'OccurrenceIndices', 'Synonyms', 'Etymology', 'PartOfSpeech', 'Classifiers', 'Translations', 'WordCheck', 'Confidence',
     ]);
     const extraEntries = Object.entries(data).filter(([k]) => !consumedKeys.has(k));
 
     return (
         <div className={styles.resultBox}>
             <h2 className={styles.resultTitle}>{back || word}</h2>
+
+            {assessment.show && !isError && (
+                <div className={styles.assessment} role="status" aria-live="polite">
+                    <strong>{assessment.title}</strong>
+                    {assessment.reason && <p>{assessment.reason}</p>}
+                    {assessment.confidence && (
+                        <p><strong>Meaning confidence: {assessment.confidence.level}</strong>
+                            {assessment.confidence.reason && <> — {assessment.confidence.reason}</>}
+                        </p>
+                    )}
+                    {assessment.suggestion && onSuggestion && (
+                        <button type="button" className="button utility-button"
+                                onClick={() => onSuggestion(assessment.suggestion)}>
+                            Look up “{assessment.suggestion}”
+                        </button>
+                    )}
+                </div>
+            )}
 
             {isError ? (
                 <div>
@@ -197,17 +218,17 @@ export default function WordDetails({word, data}) {
                 </div>
             )}
 
-            <div className={styles.inlineActions}>
+            {!assessment.isMisspelling && <div className={styles.inlineActions}>
                 <button
                     type="button"
                     className="button action-button"
                     onClick={handleOpenPicker}
-                    disabled={isError}
+                    disabled={cannotAdd}
                 >
                     + Add to Deck
                 </button>
 
-                {pickerOpen && !isError && (
+                {pickerOpen && !cannotAdd && (
                     <div className={styles.deckPicker}>
                         <div className={styles.deckPickerRow}>
                             <select
@@ -266,7 +287,7 @@ export default function WordDetails({word, data}) {
                         )}
                     </div>
                 )}
-            </div>
+            </div>}
         </div>
     );
 }

@@ -128,3 +128,33 @@
 .translationLang {
     font-weight: 600;
 }
+
+.assessment {
+    margin: 0.75rem 0;
+    padding: 0.75rem;
+    border-left: 4px solid var(--secondary-color);
+    background: var(--background-light);
+    border-radius: 4px;
+    overflow-wrap: anywhere;
+}
+
+.assessment p {
+    margin: 0.4rem 0;
+}
+
+.assessment button {
+    margin-top: 0.5rem;
+    white-space: normal;
+    text-align: left;
+}
+
+@media (max-width: 480px) {
+    .actions {
+        flex-wrap: wrap;
+    }
+
+    .input, .resultBox {
+        box-sizing: border-box;
+        max-width: 100%;
+    }
+}

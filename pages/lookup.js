@@ -23,15 +23,14 @@ export default function LookupPage() {
         );
     };
 
-    const handleLookup = async (e) => {
-        e.preventDefault();
-        if (!canSearch) return;
+    const runLookup = async (lookupWordValue) => {
+        if (!lookupWordValue.trim() || loading) return;
         setLoading(true);
         setError(null);
         setResult(null);
-        setQueriedWord(word.trim());
+        setQueriedWord(lookupWordValue.trim());
         try {
-            const response = await lookupWord({word, context, responseLanguage, translationLanguages});
+            const response = await lookupWord({word: lookupWordValue, context, responseLanguage, translationLanguages});
             setResult(response.data); // store raw data; WordDetails will interpret
         } catch (err) {
             const dto = err?.response?.data;
@@ -51,6 +50,16 @@ export default function LookupPage() {
         } finally {
             setLoading(false);
         }
+    };
+
+    const handleLookup = (e) => {
+        e.preventDefault();
+        if (canSearch) runLookup(word);
+    };
+
+    const handleSuggestion = (suggestion) => {
+        setWord(suggestion);
+        runLookup(suggestion);
     };
 
     const handleClear = () => {
@@ -117,13 +126,13 @@ export default function LookupPage() {
                 <div className={styles.actions}>
                     <button type="submit" className="button view-button" disabled={!canSearch}>Lookup</button>
                     <button type="button" className="button utility-button" onClick={handleClear}
-                            disabled={!word && !context && !result && !error}>Clear
+                            disabled={loading || (!word && !context && !result && !error)}>Clear
                     </button>
                 </div>
             </form>
             {loading && <p className={styles.status}>Searching...</p>}
             {!loading && error && <p className={styles.error}>{error}</p>}
-            {!loading && result && <WordDetails word={queriedWord} data={result}/>}
+            {!loading && result && <WordDetails word={queriedWord} data={result} onSuggestion={handleSuggestion}/>}
         </div>
     );
 }
