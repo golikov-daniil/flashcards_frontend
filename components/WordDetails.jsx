@@ -212,6 +212,13 @@ export default function WordDetails({word, data, onSuggestion}) {
                         </div>
                     )}
 
+                    {!etymology && computedFront && data?.Grounding && (
+                        <div>
+                            <strong>Etymology:</strong>
+                            <p>Unavailable — word origins are not yet verified by lookup sources.</p>
+                        </div>
+                    )}
+
                     {metadata && String(metadata).trim() && (
                         <div>
                             <strong>Metadata:</strong>
