@@ -159,12 +159,20 @@
     }
 }
 
-.sourceList ul {
-    margin: 0.35rem 0 0.5rem;
-    padding-left: 1.25rem;
+.webNotice {
+    color: #555;
+    font-style: italic;
 }
 
-.sourceList a {
-    color: var(--primary-color);
+.webAnswer {
+    white-space: pre-wrap;
     overflow-wrap: anywhere;
+    line-height: 1.5;
+    margin: 1rem 0;
+}
+
+.webAnswer a {
+    color: var(--primary-color);
+    font-weight: 600;
+    text-decoration: underline;
 }

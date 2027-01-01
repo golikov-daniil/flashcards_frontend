@@ -1,7 +1,7 @@
 import api from './axios.js';
 
-export function lookupWord({word, context, wordLanguage, responseLanguage, translationLanguages}) {
-    return api.get(`/lookup/${encodeURIComponent(word.trim())}`, {
+export function lookupWeb({word, context, wordLanguage, responseLanguage, translationLanguages}) {
+    return api.get(`/lookup-web/${encodeURIComponent(word.trim())}`, {
         params: {
             responseLanguage,
             ...(wordLanguage && {wordLanguage}),

@@ -1,6 +1,6 @@
 import React, {useState} from 'react';
-import {lookupWord} from '@/api/lookup';
-import WordDetails from '@/components/WordDetails';
+import {lookupWeb} from '@/api/lookup';
+import WebLookupResult from '@/components/WebLookupResult';
 import styles from '@/styles/Lookup.module.css';
 import {LANGUAGES, WORD_LANGUAGE_CODE} from '@/utils/languages';
 
@@ -31,15 +31,10 @@ export default function LookupPage() {
         setResult(null);
         setQueriedWord(lookupWordValue.trim());
         try {
-            const response = await lookupWord({word: lookupWordValue, context, wordLanguage, responseLanguage, translationLanguages});
-            setResult(response.data); // store raw data; WordDetails will interpret
+            const response = await lookupWeb({word: lookupWordValue, context, wordLanguage, responseLanguage, translationLanguages});
+            setResult(response.data);
         } catch (err) {
-            const dto = err?.response?.data;
-            // Backend may return a flashcard-shaped payload even on non-2xx
-            if (dto && typeof dto === 'object' && ('Front' in dto || 'Back' in dto)) {
-                setResult(dto);
-                setError(null);
-            } else if (err.response) {
+            if (err.response) {
                 if (err.response.status === 404) {
                     setError('Word not found');
                 } else {
@@ -143,7 +138,7 @@ export default function LookupPage() {
             </form>
             {loading && <p className={styles.status}>Searching...</p>}
             {!loading && error && <p className={styles.error}>{error}</p>}
-            {!loading && result && <WordDetails word={queriedWord} data={result} onSuggestion={handleSuggestion}/>}
+            {!loading && result && <WebLookupResult word={queriedWord} data={result} onSuggestion={handleSuggestion}/>}
         </div>
     );
 }

@@ -4,7 +4,7 @@ A Next.js interface for the vocabulary flashcard app. It uses the Flashcard Back
 
 Create an account from the login page, then log in with your exact username and password. Registration requires a username, email, and password. The saved session is restored when a page is refreshed; signing out also updates other open tabs.
 
-Lookup can estimate the word’s language or use a language selected by the user; uncertain detection leaves the meaning unverified. Lookup displays source links, the word check and estimated meaning confidence when the API finds supporting evidence. A meaning without supporting evidence is marked unverified; no confidence rating is shown. A possible misspelling offers a suggested spelling to look up and cannot be added to a deck; an uncertain check is shown as a warning. Assessment details are not saved with cards. HTTP lookup explains when etymology is unavailable because the available sources do not verify word origins. Saved etymologies are available in the full deck view and on the answer side during review. You can also enter etymology when creating a card manually.
+The lookup page uses OpenAI web search. Choose an optional word language and context, then view the answer and inline source links. Answers without source citations are marked unverified. Use the card preview and Add to Deck to save a generated card. Source citations and word checks are transient and are not saved with cards. Manually created cards can still include etymology, which appears in the full deck view and during review.
 
 The View All Cards screen can delete an individual card and its image after confirmation.
 

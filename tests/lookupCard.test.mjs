@@ -16,3 +16,12 @@ test('saving a lookup without etymology omits the optional field', () => {
     assert.equal(form.has('Etymology'), false);
     assert.equal(form.has('Translations'), false);
 });
+
+
+test('saving a lookup preserves example occurrence indices and metadata', () => {
+    const form = lookupCardForm({deckId: 2, front: 'a barge', back: 'шаланда',
+        metadata: 'noun', example: 'У порту стояла шаланда.', occurrenceIndices: '3'});
+    assert.equal(form.get('Metadata'), 'noun');
+    assert.equal(form.get('Example'), 'У порту стояла шаланда.');
+    assert.equal(form.get('OccurrenceIndices'), '3');
+});

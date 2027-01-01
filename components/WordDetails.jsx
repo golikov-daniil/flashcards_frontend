@@ -4,10 +4,9 @@ import api from '@/api/axios';
 import {lookupCardForm} from '@/api/lookupCard';
 import {getDeckSummaries} from '@/api/decks';
 import formatCardCount from '@/utils/formatCardCount';
-import {lookupAssessment} from '@/utils/lookupAssessment';
 
 // Displays lookup data returned in flashcard storage shape
-export default function WordDetails({word, data, onSuggestion}) {
+export default function WordDetails({word, data}) {
     const [pickerOpen, setPickerOpen] = useState(false);
     const [decks, setDecks] = useState([]);
     const [decksLoading, setDecksLoading] = useState(false);
@@ -28,8 +27,7 @@ export default function WordDetails({word, data, onSuggestion}) {
     const classifiers = data?.Classifiers;
     const translations = data?.Translations;
     const isError = typeof front === 'string' && front.startsWith('Error:');
-    const assessment = lookupAssessment(data);
-    const cannotAdd = isError || assessment.isMisspelling || !front || !String(front).trim();
+    const cannotAdd = isError || !front || !String(front).trim();
 
     const computedBack = useMemo(() => {
         const b = (typeof back === 'string' ? back : String(back ?? '')).trim();
@@ -83,7 +81,7 @@ export default function WordDetails({word, data, onSuggestion}) {
         }
 
         const fd = lookupCardForm({deckId: deckNum, front: computedFront, back: computedBack,
-            example, synonyms, etymology, classifiers, partOfSpeech, translations});
+            metadata, example, occurrenceIndices, synonyms, etymology, classifiers, partOfSpeech, translations});
 
         setAdding(true);
         setAddResult(null);
@@ -105,47 +103,13 @@ export default function WordDetails({word, data, onSuggestion}) {
 
     // Track fields we've explicitly handled to avoid showing them again in "Additional Data"
     const consumedKeys = new Set([
-        'Front', 'Back', 'Metadata', 'Example', 'OccurrenceIndices', 'Synonyms', 'Etymology', 'PartOfSpeech', 'Classifiers', 'Translations', 'WordCheck', 'Confidence', 'Grounding', 'WordLanguage',
+        'Front', 'Back', 'Metadata', 'Example', 'OccurrenceIndices', 'Synonyms', 'Etymology', 'PartOfSpeech', 'Classifiers', 'Translations',
     ]);
     const extraEntries = Object.entries(data).filter(([k]) => !consumedKeys.has(k));
 
     return (
         <div className={styles.resultBox}>
             <h2 className={styles.resultTitle}>{back || word}</h2>
-
-            {assessment.show && !isError && (
-                <div className={styles.assessment} role="status" aria-live="polite">
-                    {assessment.language && <p><strong>Word language:</strong> {assessment.language}</p>}
-                    <strong>{assessment.title}</strong>
-                    {assessment.reason && <p>{assessment.reason}</p>}
-                    <p><strong>Meaning: {assessment.supported ? 'supported by sources' : 'unverified'}</strong></p>
-                    <p>{assessment.supported ? 'AI-assessed against the sources below; other card fields are not checked.' : 'No source evidence was found to support this meaning.'}</p>
-                    {!assessment.supported && !assessment.isMisspelling && !computedFront && (
-                        <p>The suggested meaning could not be supported. Try adding context or selecting a different word language.</p>
-                    )}
-                    {assessment.confidence && (
-                        <p><strong>Meaning confidence: {assessment.confidence.level}</strong>
-                            {assessment.confidence.reason && <> — {assessment.confidence.reason}</>}
-                        </p>
-                    )}
-                    {assessment.sources.length > 0 && (
-                        <div className={styles.sourceList}>
-                            <strong>Sources:</strong>
-                            <ul>
-                                {assessment.sources.map(source => (
-                                    <li key={source.url}><a href={source.url} target="_blank" rel="noopener noreferrer">{source.title}</a></li>
-                                ))}
-                            </ul>
-                        </div>
-                    )}
-                    {assessment.suggestion && onSuggestion && (
-                        <button type="button" className="button utility-button"
-                                onClick={() => onSuggestion(assessment.suggestion)}>
-                            Look up “{assessment.suggestion}”
-                        </button>
-                    )}
-                </div>
-            )}
 
             {isError ? (
                 <div>
@@ -212,13 +176,6 @@ export default function WordDetails({word, data, onSuggestion}) {
                         </div>
                     )}
 
-                    {!etymology && computedFront && data?.Grounding && (
-                        <div>
-                            <strong>Etymology:</strong>
-                            <p>Unavailable — word origins are not yet verified by lookup sources.</p>
-                        </div>
-                    )}
-
                     {metadata && String(metadata).trim() && (
                         <div>
                             <strong>Metadata:</strong>
@@ -241,7 +198,7 @@ export default function WordDetails({word, data, onSuggestion}) {
                 </div>
             )}
 
-            {!assessment.isMisspelling && <div className={styles.inlineActions}>
+            <div className={styles.inlineActions}>
                 <button
                     type="button"
                     className="button action-button"
@@ -310,7 +267,7 @@ export default function WordDetails({word, data, onSuggestion}) {
                         )}
                     </div>
                 )}
-            </div>}
+            </div>
         </div>
     );
 }
