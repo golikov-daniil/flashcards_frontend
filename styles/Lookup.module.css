@@ -158,3 +158,13 @@
         max-width: 100%;
     }
 }
+
+.sourceList ul {
+    margin: 0.35rem 0 0.5rem;
+    padding-left: 1.25rem;
+}
+
+.sourceList a {
+    color: var(--primary-color);
+    overflow-wrap: anywhere;
+}

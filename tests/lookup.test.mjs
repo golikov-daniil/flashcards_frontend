@@ -22,3 +22,12 @@ test('lookup omits blank context and unselected translations', async (t) => {
     assert.equal(config.url, `/lookup/${encodeURIComponent('犬')}`);
     assert.deepEqual(config.params, {responseLanguage: 'en'});
 });
+
+
+test('lookup sends an explicitly selected word language', async (t) => {
+    const originalAdapter = api.defaults.adapter;
+    t.after(() => { api.defaults.adapter = originalAdapter; });
+    api.defaults.adapter = async config => ({status: 200, data: {}, config});
+    const {config} = await lookupWord({word: 'gift', wordLanguage: 'de', context: '', responseLanguage: 'en', translationLanguages: []});
+    assert.equal(config.params.wordLanguage, 'de');
+});

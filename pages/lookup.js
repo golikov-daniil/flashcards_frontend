@@ -12,6 +12,7 @@ export default function LookupPage() {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
     const [queriedWord, setQueriedWord] = useState('');
+    const [wordLanguage, setWordLanguage] = useState('');
     const [responseLanguage, setResponseLanguage] = useState(WORD_LANGUAGE_CODE);
     const [translationLanguages, setTranslationLanguages] = useState([]);
 
@@ -30,7 +31,7 @@ export default function LookupPage() {
         setResult(null);
         setQueriedWord(lookupWordValue.trim());
         try {
-            const response = await lookupWord({word: lookupWordValue, context, responseLanguage, translationLanguages});
+            const response = await lookupWord({word: lookupWordValue, context, wordLanguage, responseLanguage, translationLanguages});
             setResult(response.data); // store raw data; WordDetails will interpret
         } catch (err) {
             const dto = err?.response?.data;
@@ -68,6 +69,7 @@ export default function LookupPage() {
         setResult(null);
         setError(null);
         setQueriedWord('');
+        setWordLanguage('');
         setResponseLanguage(WORD_LANGUAGE_CODE);
         setTranslationLanguages([]);
     };
@@ -93,6 +95,15 @@ export default function LookupPage() {
                     className={`inputField ${styles.input}`}
                 />
                 <div className={styles.languageSection}>
+                    <div className={styles.languageRow}>
+                        <label htmlFor="word-language" className={styles.languageLabel}>Word language:</label>
+                        <select id="word-language" value={wordLanguage} onChange={(e) => setWordLanguage(e.target.value)}>
+                            <option value="">Detect automatically</option>
+                            {LANGUAGES.map((lang) => (
+                                <option key={lang.code} value={lang.code === 'ua' ? 'uk' : lang.code}>{lang.label}</option>
+                            ))}
+                        </select>
+                    </div>
                     <div className={styles.languageRow}>
                         <span className={styles.languageLabel}>Response language:</span>
                         <select
