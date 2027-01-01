@@ -1,6 +1,7 @@
 import '../styles/globals.css';
 import {AuthProvider} from "@/components/AuthContext";
 import HeaderNav from "@/components/HeaderNav";
+import AuthGate from "@/components/AuthGate";
 import {useEffect} from "react";
 
 function MyApp({Component, pageProps}) {
@@ -15,10 +16,10 @@ function MyApp({Component, pageProps}) {
 
     return (
         <AuthProvider>
-            <>
+            <AuthGate>
                 <HeaderNav></HeaderNav>
                 <Component {...pageProps} />
-            </>
+            </AuthGate>
         </AuthProvider>
 
     );

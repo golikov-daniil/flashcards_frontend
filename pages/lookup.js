@@ -2,8 +2,6 @@ import React, {useState} from 'react';
 import {lookupWord} from '@/api/lookup';
 import WordDetails from '@/components/WordDetails';
 import styles from '@/styles/Lookup.module.css';
-import {useAuth} from '@/components/AuthContext';
-import {useRouter} from 'next/router';
 import {LANGUAGES, WORD_LANGUAGE_CODE} from '@/utils/languages';
 
 // Lookup page: allows user to input a word and fetch details from backend
@@ -16,8 +14,6 @@ export default function LookupPage() {
     const [queriedWord, setQueriedWord] = useState('');
     const [responseLanguage, setResponseLanguage] = useState(WORD_LANGUAGE_CODE);
     const [translationLanguages, setTranslationLanguages] = useState([]);
-    const {isAuthenticated} = useAuth();
-    const router = useRouter();
 
     const canSearch = word.trim().length > 0 && !loading;
 
@@ -66,12 +62,6 @@ export default function LookupPage() {
         setResponseLanguage(WORD_LANGUAGE_CODE);
         setTranslationLanguages([]);
     };
-
-    // Redirect if not authenticated
-    if (typeof window !== 'undefined' && !isAuthenticated) {
-        router.push('/login');
-        return null;
-    }
 
     return (
         <div className="container">

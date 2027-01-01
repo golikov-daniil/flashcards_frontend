@@ -2,7 +2,7 @@
 
 A Next.js interface for the vocabulary flashcard app. It uses the Flashcard Backend API for authentication, decks, cards and reviews.
 
-Create an account from the login page, then log in with your exact username and password. Registration requires a username, email, and password.
+Create an account from the login page, then log in with your exact username and password. Registration requires a username, email, and password. The saved session is restored when a page is refreshed; signing out also updates other open tabs.
 
 Lookup shows word etymology when provided, and saves it with the card. Saved etymologies are available in the full deck view and on the answer side during review. You can also enter etymology when creating a card manually.
 

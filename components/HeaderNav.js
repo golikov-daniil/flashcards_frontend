@@ -4,14 +4,12 @@ import {useAuth} from "@/components/AuthContext";
 import React, {useEffect, useState} from "react";
 import api from "@/api/axios";
 import styles from '@/styles/HeaderNav.module.css';
-import {useRouter} from 'next/router';
 
 // Define a functional component for the header navigation
 function HeaderNav() {
 
     const {isAuthenticated, logout} = useAuth();
     const [userId, setUserId] = useState(null);
-    const router = useRouter();
 
     useEffect(() => {
         if (isAuthenticated) {
@@ -22,7 +20,6 @@ function HeaderNav() {
     const handleLogout = (event) => {
         event.preventDefault(); // Prevent default link behavior
         logout();
-        router.push('/login');  // Redirect to login page after logout
     };
 
     const fetchUserId = async () => {

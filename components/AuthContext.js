@@ -1,51 +1,36 @@
-// src/AuthContext.js
-import { createContext, useContext, useState, useEffect } from 'react';
-import api from '@/api/axios';  // Import your Axios instance
+import {createContext, createElement, useCallback, useContext, useEffect, useState} from 'react';
+import api from '../api/axios.js';
+import {installAuthInterceptors} from '../api/authSession.js';
 
-const AuthContext =  createContext({ isAuthenticated: false, setIsAuthenticated: () => {} });
+const AuthContext = createContext({isAuthenticated: null, setIsAuthenticated: () => {}, logout: () => {}});
 
-export function AuthProvider({ children }) {
-    const [isAuthenticated, setIsAuthenticated] = useState(false);
+export function AuthProvider({children}) {
+    // null means the browser has not restored its saved session yet.
+    const [isAuthenticated, setIsAuthenticated] = useState(null);
 
-    useEffect(() => {
-        const token = localStorage.getItem('token');
-        setIsAuthenticated(!!token);
-    }, []);
-
-    const logout = () => {
+    const logout = useCallback(() => {
         localStorage.removeItem('token');
         setIsAuthenticated(false);
-        // window.location.href = '/login'; // Change to your login route
-    };
+    }, []);
 
-    // Set up interceptors here to ensure they use the `logout` function defined above
-    api.interceptors.request.use(
-        config => {
-            const token = localStorage.getItem('token');
-            if (token) {
-                config.headers['Authorization'] = `Bearer ${token}`;
+    useEffect(() => {
+        const removeInterceptors = installAuthInterceptors(api, localStorage, logout);
+        const syncSession = event => {
+            if (event.key === 'token' || event.key === null) {
+                setIsAuthenticated(Boolean(localStorage.getItem('token')));
             }
-            return config;
-        },
-        error => Promise.reject(error)
-    );
+        };
+        window.addEventListener('storage', syncSession);
+        // Restoring browser storage must happen after server rendering.
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setIsAuthenticated(Boolean(localStorage.getItem('token')));
+        return () => {
+            window.removeEventListener('storage', syncSession);
+            removeInterceptors();
+        };
+    }, [logout]);
 
-    api.interceptors.response.use(
-        response => response,
-        error => {
-            if (error.response && error.response.status === 401) {
-                logout(); // Call logout if we get a 401 response
-                window.location.href = '/login'; // Redirect to login page
-            }
-            return Promise.reject(error);
-        }
-    );
-
-    return (
-        <AuthContext.Provider value={{setIsAuthenticated, isAuthenticated, logout }}>
-            {children}
-        </AuthContext.Provider>
-    );
+    return createElement(AuthContext.Provider, {value: {setIsAuthenticated, isAuthenticated, logout}}, children);
 }
 
 export function useAuth() {
